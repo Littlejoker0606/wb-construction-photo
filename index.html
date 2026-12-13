@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>旺邦營造 · 施工照片記錄系統</title>
+  <!-- 輕量 EXIF 讀寫工具，確保現場拍攝與相簿上傳照片都保有真實相機拍攝時間 EXIF -->
+  <script src="https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.min.js"></script>
+  <style>
+    :root, html, body {
+      color-scheme: only light !important;
+      forced-color-adjust: none !important;
+      -webkit-forced-color-adjust: none !important;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 10px 10px 22px 10px;
+      background-color: #E9EFF4;
+      color: #162B3A;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* ================= 【第一頁：長輩友善天空藍首頁（與工具箱會議綠橘明確區隔）】 ================= */
+    .card-hero {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(155deg, #DCEEFB 0%, #C6E2F7 52%, #E5F1FA 100%);
+      background-size: cover;
+      border-radius: 28px;
+      padding: 18px 16px 20px 16px;
+      box-shadow: 0 12px 28px rgba(32, 74, 110, 0.18);
+      border: 2px solid #A8CFE9;
+      position: relative;
+    }
+
+    .top-brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+    .app-type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: #145374;
+      background-size: cover;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(20, 83, 116, 0.28);
+    }
+    .sync-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1A5C38;
+      background-color: #FFFFFF;
+      background-size: cover;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #9CD0B2;
+      white-space: nowrap;
+    }
+
+    h1.app-title {
+      margin: 4px 0 14px 0;
+      font-size: 24px;
+      text-align: center;
+      color: #0F2C40;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .step-card {
+      background-color: #FFFFFF;
+      background-size: cover;
+      border: 2px solid #BCD9EE;
+      border-radius: 20px;
+      padding: 12px 14px 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 10px rgba(35, 82, 120, 0.08);
+    }
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+    .step-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: #1E6B9B;
+      background-size: cover;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-label {
+      font-size: 17px;
+      font-weight: 900;
+      color: #123147;
+    }
+    .req-tag {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .req-tag.required {
+      background-color: #FEE2E2;
+      color: #B91C1C;
+    }
+    .req-tag.optional {
+      background-color: #DCFCE7;
+      color: #166534;
+    }
+
+    select.big-select, input.big-input {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 14px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #0F2C40;
+      background-color: #F7FBFF;
+      background-size: cover;
+      border: 2.5px solid #8ABCE0;
+      border-radius: 16px;
+      outline: none;
+      text-align: center;
+    }
+    select.big-select:focus, input.big-input:focus {
+      border-color: #145374;
+      background-color: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(30, 107, 155, 0.18);
+    }
+
+    .custom-add-wrap {
+      margin-top: 9px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .custom-add-wrap.show {
+      display: flex;
+    }
+    .custom-add-hint {
+      font-size: 12px;
+      font-weight: 700;
+      color: #9A3412;
+      padding-left: 2px;
+    }
+    .custom-add-row {
+      display: flex;
+      gap: 8px;
+    }
+    .custom-add-row input {
+      flex: 1;
+      text-align: left;
+      font-size: 18px;
+      padding: 10px 12px;
+      min-height: 48px;
+    }
+    .btn-add-confirm {
+      background-color: #145374;
+      background-size: cover;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 14px;
+      padding: 0 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-add-confirm:active { transform: scale(0.96); }
+
+    .content-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .content-input-row input.big-input {
+      flex: 1;
+      text-align: left;
+      font-size: 18px;
+      padding: 10px 12px;
+    }
+    .btn-clear {
+      min-width: 58px;
+      height: 50px;
+      border-radius: 14px;
+      border: 2px solid #D8C7B8;
+      background-color: #FFF6EE;
+      background-size: cover;
+      color: #9A3412;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-clear:active { transform: scale(0.95); }
+
+    .chips-hint {
+      font-size: 13px;
+      font-weight: 700;
+      color: #46657D;
+      margin: 10px 0 7px 2px;
+    }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chip-btn {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid #B7D5EA;
+      background-color: #F0F7FD;
+      background-size: cover;
+      color: #134463;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip-btn:active { transform: scale(0.95); }
+    .chip-btn.picked {
+      background-color: #1E6B9B;
+      color: #FFFFFF;
+      border-color: #145374;
+    }
+
+    .folder-preview-box {
+      background-color: #FFFBEA;
+      background-size: cover;
+      border: 2px solid #F2C96B;
+      border-radius: 16px;
+      padding: 10px 13px;
+      margin-bottom: 14px;
+    }
+    .folder-preview-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #8A5400;
+      margin-bottom: 4px;
+    }
+    .folder-preview-path {
+      font-size: 16px;
+      font-weight: 900;
+      color: #2B1F08;
+      word-break: break-all;
+      line-height: 1.35;
+    }
+
+    .btn-shoot-huge {
+      width: 100%;
+      padding: 18px 14px;
+      border-radius: 24px;
+      border: none;
+      background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+      background-size: cover;
+      color: #FFFFFF;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 4px rgba(130, 42, 0, 0.35);
+      box-shadow: 0 8px 18px rgba(234, 88, 12, 0.36);
+      cursor: pointer;
+      margin-bottom: 11px;
+      display: block;
+      text-align: center;
+      user-select: none;
+    }
+    .btn-shoot-huge:active { transform: scale(0.97); }
+
+    .btn-gallery-big {
+      width: 100%;
+      padding: 14px 14px;
+      border-radius: 22px;
+      border: 2px solid #1E6B9B;
+      background-color: #FFFFFF;
+      background-size: cover;
+      color: #145374;
+      font-size: 17px;
+      font-weight: 900;
+      box-shadow: 0 4px 10px rgba(20, 83, 116, 0.12);
+      cursor: pointer;
+      display: block;
+      text-align: center;
+      user-select: none;
+    }
+    .btn-gallery-big:active { transform: scale(0.98); }
+
+    .home-status-box {
+      margin-top: 11px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background-color: #EFF8F1;
+      background-size: cover;
+      border: 1.5px solid #A8D8B5;
+      color: #1A5C38;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      display: none;
+    }
+
+    input[type="file"] { display: none; }
+
+    /* ================= 【第二頁：最大化取景窗全螢幕相機（原生 4:3・多鏡頭・直橫自動適配）】 ================= */
+    #pageShooting {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100vw;
+      height: 100dvh;
+      background-color: #FFFFFF;
+      background-size: cover;
+      z-index: 900;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .shooting-layout {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    .camera-left-col {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+      background: #101311;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #cameraContainer {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #cameraVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #101311;
+      display: block;
+    }
+
+    .floating-top-bar {
+      position: absolute;
+      top: max(8px, env(safe-area-inset-top));
+      left: 10px; right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .floating-topic-pill {
+      background: rgba(12, 34, 52, 0.80);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 900;
+      border: 1.5px solid rgba(125, 211, 252, 0.45);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+      line-height: 1.3;
+      max-width: 72%;
+      word-break: break-all;
+    }
+    .floating-shot-pill {
+      background: rgba(255, 248, 238, 0.94);
+      color: #C2410C;
+      padding: 5px 11px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 900;
+      border: 1.5px solid #FDBA74;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      white-space: nowrap;
+    }
+
+    #flashOverlay {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: #FFFFFF; opacity: 0; pointer-events: none; transition: opacity 0.12s;
+      z-index: 15;
+    }
+
+    .lens-circle-btn {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2.5px solid #F58820;
+      background: rgba(24, 19, 15, 0.78);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      color: #FFB85C;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 12;
+      user-select: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+    }
+    .lens-circle-btn:active { transform: scale(0.90); }
+    .lens-circle-btn.is-wide {
+      background: rgba(245, 136, 32, 0.92);
+      color: #FFFFFF;
+      border-color: #FFE0B8;
+    }
+
+    .landscape-guide {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: bold;
+      padding: 5px 9px;
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 10;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .controls-right-col {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background-color: #FFFFFF;
+      background-size: cover;
+      flex-shrink: 0;
+    }
+
+    .blue-info-strip {
+      width: 100%;
+      height: 8dvh;
+      min-height: 46px;
+      max-height: 56px;
+      padding: 3px 10px;
+      background-color: #EEF6FC;
+      background-size: cover;
+      border-top: 1.5px solid #C6DEF0;
+      border-bottom: 1.5px solid #DCEAF5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .thumb-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      height: 100%;
+      flex: 1;
+      min-width: 0;
+      padding: 1px 0;
+    }
+    .thumb-empty-hint {
+      font-size: 12px;
+      color: #4A6D88;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .thumb-item {
+      height: 36px;
+      width: auto;
+      max-width: 52px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 2px solid #1E6B9B;
+      flex-shrink: 0;
+    }
+
+    .status-box {
+      font-size: 12px;
+      font-weight: 800;
+      text-align: right;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background-color: #E3F5E8;
+      background-size: cover;
+      color: #166534;
+      border: 1px solid #A7DEC0;
+      max-width: 58%;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+
+    .bottom-control-bar {
+      width: 100%;
+      height: 13.5dvh;
+      min-height: 82px;
+      max-height: 98px;
+      padding: 4px 20px calc(6px + env(safe-area-inset-bottom)) 20px;
+      background-color: #FFFFFF;
+      background-size: cover;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .side-action-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      user-select: none;
+      width: 78px;
+    }
+    .btn-back-square {
+      width: 48px;
+      height: 44px;
+      border-radius: 13px;
+      background-color: #EBF7EC;
+      background-size: cover;
+      border: 2px solid #5EA869;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(94, 168, 105, 0.22);
+    }
+    .btn-rotate-square {
+      width: 48px;
+      height: 44px;
+      border-radius: 13px;
+      background-color: #EBF4FA;
+      background-size: cover;
+      border: 2px solid #7EB6D9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(126, 182, 217, 0.22);
+    }
+    .side-action-wrap:active .btn-back-square,
+    .side-action-wrap:active .btn-rotate-square { transform: scale(0.92); }
+    .side-action-label {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #1F3B4D;
+      white-space: nowrap;
+    }
+
+    .shutter-outer-ring {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 3.5px solid #F58820;
+      background-color: #FFF7F0;
+      background-size: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 5px 16px rgba(245, 136, 32, 0.42);
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .shutter-outer-ring:active { transform: scale(0.91); }
+    .shutter-inner-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFB347 0%, #F27405 100%);
+      background-size: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.45);
+    }
+    .shutter-center-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 2.5px solid #FFFFFF;
+      opacity: 0.92;
+    }
+
+    /* ================= 【橫式原生相機自動適配】 ================= */
+    @media (orientation: landscape) {
+      body { justify-content: flex-start; }
+      .shooting-layout { flex-direction: row; }
+      .camera-left-col { width: auto; height: 100%; }
+      .floating-top-bar { top: 8px; left: max(10px, env(safe-area-inset-left)); right: 10px; }
+      .lens-circle-btn { bottom: 10px; left: max(12px, env(safe-area-inset-left)); }
+      .controls-right-col { width: auto; height: 100%; flex-direction: row; }
+      .blue-info-strip {
+        width: 64px; height: 100%; min-height: 0; max-height: none;
+        padding: 8px 4px; flex-direction: column; justify-content: space-between;
+        align-items: center; gap: 6px;
+        border-top: none; border-bottom: none;
+        border-left: 1.5px solid #C6DEF0; border-right: 1.5px solid #DCEAF5;
+      }
+      .thumb-strip {
+        flex-direction: column; overflow-x: hidden; overflow-y: auto;
+        width: 100%; height: auto; align-items: center; gap: 5px;
+      }
+      .thumb-empty-hint { font-size: 10px; white-space: normal; text-align: center; line-height: 1.3; }
+      .thumb-item { width: 50px; height: 38px; max-width: 50px; }
+      .status-box {
+        max-width: 100%; width: 56px; font-size: 9.5px; text-align: center;
+        padding: 4px 2px; white-space: normal; word-break: break-all; line-height: 1.2;
+      }
+      .bottom-control-bar {
+        width: auto; min-width: 86px; height: 100%; min-height: 0; max-height: none;
+        padding: 12px calc(10px + env(safe-area-inset-right)) 12px 10px;
+        flex-direction: column-reverse; justify-content: space-between; align-items: center;
+      }
+      .side-action-wrap { width: 66px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 【第一頁：大字好懂 3 步驟首頁】 ================= -->
+  <div id="pageHome" class="card-hero">
+    <div class="top-brand-row">
+      <span id="brandPill" class="app-type-pill">🏗️ 施工照片專用</span>
+      <span id="cloudSyncBadge" class="sync-badge">☁️ 同步清單中...</span>
+    </div>
+    <h1 class="app-title">旺邦營造 · 施工照片系統</h1>
+
+    <!-- 步驟 1：照片分類 -->
+    <div id="cardStepCat" class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <span class="step-num">1</span>
+          <span class="step-label">選擇照片分類</span>
+        </div>
+        <span class="req-tag required">必選</span>
+      </div>
+      <select id="catSelect" class="big-select" onchange="onCatChange()"></select>
+      <div id="customCatWrap" class="custom-add-wrap">
+        <div class="custom-add-hint">※ 請先確認上方清單沒有相同分類再新增（將同步至所有手機）</div>
+        <div class="custom-add-row">
+          <input id="customCatInput" class="big-input" type="text" placeholder="請輸入新分類名稱">
+          <button id="btnAddCat" class="btn-add-confirm" onclick="confirmAddCategory()">確定新增</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 步驟 2：施工地點（選實驗室／土方時自動隱藏，畫面更單純） -->
+    <div id="cardStepLoc" class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <span class="step-num">2</span>
+          <span class="step-label">選擇施工地點</span>
+        </div>
+        <span id="locReqTag" class="req-tag required">必選</span>
+      </div>
+      <select id="locSelect" class="big-select" onchange="onLocChange()"></select>
+      <div id="customLocWrap" class="custom-add-wrap">
+        <div class="custom-add-hint">※ 請先確認上方清單沒有相同地點再新增（將同步至所有手機）</div>
+        <div class="custom-add-row">
+          <input id="customLocInput" class="big-input" type="text" placeholder="請輸入新地點名稱">
+          <button id="btnAddLoc" class="btn-add-confirm" onclick="confirmAddLocation()">確定新增</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 步驟 3（無地點時自動顯示為 2）：項目內容 -->
+    <div id="cardStepItem" class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <span id="itemStepNum" class="step-num">3</span>
+          <span class="step-label">填寫項目內容</span>
+        </div>
+        <span id="itemReqTag" class="req-tag required">必填</span>
+      </div>
+      <div class="content-input-row">
+        <input id="itemInput" class="big-input" type="text" placeholder="例如：P14抗浮樁-鋼筋籠" oninput="onItemManualEdit()">
+        <button id="btnClearItem" class="btn-clear" onclick="clearItemContent()">清空</button>
+      </div>
+      <div id="chipsHint" class="chips-hint">👇 可直接點常用項目，再補打編號（如 P14、A25）：</div>
+      <div id="quickChips" class="quick-chips"></div>
+    </div>
+
+    <!-- 存檔資料夾即時預覽（讓現場人員拍前一眼確認不會存錯） -->
+    <div id="folderPreviewBox" class="folder-preview-box">
+      <div class="folder-preview-title">📁 拍完會自動存進這個資料夾：</div>
+      <div id="folderPreviewText" class="folder-preview-path">載入中...</div>
+    </div>
+
+    <!-- 超大顆主按鈕 -->
+    <div id="btnStartShoot" class="btn-shoot-huge" onclick="startGroupShooting()">📷 開始現場拍照</div>
+    <div id="btnGalleryHome" class="btn-gallery-big" onclick="triggerHomeGallery()">🖼️ 從手機相簿選照片上傳</div>
+    <input type="file" id="galleryInput" accept="image/*" multiple onchange="handleGalleryFiles(this.files)">
+
+    <div id="homeStatusBox" class="home-status-box"></div>
+  </div>
+
+  <!-- ================= 【第二頁：最大化取景窗全螢幕相機】 ================= -->
+  <div id="pageShooting">
+    <div class="shooting-layout">
+      <div class="camera-left-col">
+        <div id="cameraContainer">
+          <div class="floating-top-bar">
+            <div id="shootingTopicTitle" class="floating-topic-pill">🏗️ 施工照片</div>
+            <div id="shotCounterText" class="floating-shot-pill">📸 已拍 0 張</div>
+          </div>
+
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <div id="flashOverlay"></div>
+
+          <div id="lensCircleBtn" class="lens-circle-btn" onclick="cycleCameraLens()" title="切換廣角 / 標準鏡頭">1x</div>
+          <div id="poseGuideBadge" class="landscape-guide">📐 自動偵測：橫拍(頂朝左)</div>
+        </div>
+      </div>
+
+      <div id="controlsRightCol" class="controls-right-col">
+        <div id="blueInfoStrip" class="blue-info-strip">
+          <div id="thumbStrip" class="thumb-strip">
+            <span class="thumb-empty-hint">📷 按快門連拍</span>
+          </div>
+          <div id="statusBox" class="status-box">🟢 真實時間＋4:3廣角</div>
+        </div>
+
+        <div id="bottomControlBar" class="bottom-control-bar">
+          <div class="side-action-wrap" onclick="finishGroupAndReturn()" title="返回修改項目">
+            <div id="btnFinishGroup" class="btn-back-square">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2E6F3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="4" ry="4" stroke-opacity="0.35"></rect>
+                <path d="M15 12H8"></path>
+                <path d="M11.5 8.5L8 12l3.5 3.5"></path>
+              </svg>
+            </div>
+            <span class="side-action-label">返回改項目</span>
+          </div>
+
+          <div id="shutterBtn" class="shutter-outer-ring" onclick="takeInstantShot()" title="按下快門連拍">
+            <div id="shutterInner" class="shutter-inner-circle">
+              <div class="shutter-center-dot"></div>
+            </div>
+          </div>
+
+          <div class="side-action-wrap" onclick="cyclePhotoPoseMode()" title="切換照片方向模式">
+            <div id="btnRotateSquare" class="btn-rotate-square">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24526E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="6" width="16" height="12" rx="2.5"></rect>
+                <path d="M9 12h6"></path>
+                <path d="M13 9.5L15.5 12 13 14.5"></path>
+              </svg>
+            </div>
+            <span id="poseModeLabel" class="side-action-label">自動方向</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 畫面旋轉暫存與最終輸出 Canvas -->
+  <canvas id="orientCanvas" style="display:none;"></canvas>
+  <canvas id="watermarkCanvas" style="display:none;"></canvas>
+
+  <script>
+    // ✅ 施工照片專用獨立 Google Apps Script 網址
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzATQswer7AChQm9V-U6xODZ2vDRYob0abp9qNTpQrtwE443bGjUpFz4D0roUTR8Crw/exec";
+
+    // 本機預設基準清單（首次開啟或離線時使用，連網後會自動與雲端同步）
+    const DEFAULT_CATEGORIES = [
+      "查驗",
+      "自檢",
+      "實驗室會驗／取樣",
+      "施工現況",
+      "夜間施工",
+      "土方／營建廢棄物"
+    ];
+
+    const DEFAULT_LOCATIONS = [
+      "進紓流抽水站",
+      "消毒及放流池",
+      "電氣機房",
+      "污泥處理大樓",
+      "控制中心",
+      "滯洪池",
+      "生物處理池"
+    ];
+
+    const DEFAULT_QUICK_CHIPS = {
+      "default": [
+        "連續壁", "抗浮樁", "鋼筋籠", "鋼筋綁紮",
+        "混凝土取樣", "穩定液超音波", "導溝", "扶壁",
+        "中間樁", "鋼板樁", "材料進場"
+      ],
+      "實驗室會驗／取樣": [
+        "混凝土實驗室會驗", "鋼筋實驗室會驗", "混凝土取樣",
+        "連續壁", "抗浮樁", "導溝", "扶壁", "鋪面"
+      ],
+      "土方／營建廢棄物": [
+        "營建混合物(B4)跟車", "營建混合物(B7)跟車", "營建混合物(B2-3)跟車",
+        "營建廢棄物(B8)跟車", "B8丈量", "量斗照片", "會勘"
+      ],
+      "施工現況": ["工區巡視", "雨天無法施作", "防颱巡視", "周邊道路"],
+      "夜間施工": ["連續壁抓掘", "連續壁鑽掘", "鋼筋籠吊放", "混凝土澆置", "出土作業"]
+    };
+
+    let quickChipsMap = JSON.parse(JSON.stringify(DEFAULT_QUICK_CHIPS));
+    let currentGroupShots = 0;
+    let activeUploads = 0;
+    let videoStream = null;
+    const usedTimeStrSet = new Set();
+
+    // 多鏡頭調度狀態（預設優先超廣角 0.5x）
+    let availableLenses = [];
+    let currentLensIdx = 0;
+    let lensesDiscovered = false;
+    let isSwitchingLens = false;
+
+    // 重力感應智慧方向偵測狀態
+    let photoPoseMode = "AUTO";
+    let detectedPhysicalPose = "LANDSCAPE_LEFT";
+    let orientationListenerInitialized = false;
+
+    // 強制淺色位圖保護（避免手機深色模式反色）
+    function makeGradientPng(c1, c2) {
+      const c = document.createElement("canvas");
+      c.width = 60; c.height = 60;
+      const ctx = c.getContext("2d");
+      const g = ctx.createLinearGradient(0, 0, 60, 60);
+      g.addColorStop(0, c1);
+      g.addColorStop(1, c2 || c1);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 60, 60);
+      return "url(" + c.toDataURL("image/png") + ")";
+    }
+
+    function applyBrightThemeBitmaps() {
+      document.body.style.backgroundImage = makeGradientPng("#E9EFF4", "#E9EFF4");
+      document.getElementById("pageHome").style.backgroundImage = makeGradientPng("#DCEEFB", "#C6E2F7");
+      document.getElementById("brandPill").style.backgroundImage = makeGradientPng("#145374", "#145374");
+      document.getElementById("cloudSyncBadge").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
+      document.getElementById("cardStepCat").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
+      document.getElementById("cardStepLoc").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
+      document.getElementById("cardStepItem").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
+      document.getElementById("catSelect").style.backgroundImage = makeGradientPng("#F7FBFF", "#F7FBFF");
+      document.getElementById("locSelect").style.backgroundImage = makeGradientPng("#F7FBFF", "#F7FBFF");
+      document.getElementById("itemInput").style.backgroundImage = makeGradientPng("#F7FBFF", "#F7FBFF");
+      document.getElementById("customCatInput").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
+      document.getElementById("customLocInput").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
+      document.getElementById("btnAddCat").style.backgroundImage = makeGradientPng("#145374", "#145374");
+      document.getElementById("btnAddLoc").style.backgroundImage = makeGradientPng("#145374", "#145374");
+      document.getElementById("btnClearItem").style.backgroundImage = makeGradientPng("#FFF6EE", "#FFF6EE");
+      document.getElementById("folderPreviewBox").style.backgroundImage = makeGradientPng("#FFFBEA", "#FFFBEA");
+      document.getElementById("btnStartShoot").style.backgroundImage = makeGradientPng("#F59E0B", "#EA580C");
+      document.getElementById("btnGalleryHome").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
+      document.getElementById("homeStatusBox").style.backgroundImage = makeGradientPng("#EFF8F1", "#EFF8F1");
+      document.getElementById("pageShooting").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
+      document.getElementById("controlsRightCol").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
+      document.getElementById("blueInfoStrip").style.backgroundImage = makeGradientPng("#EEF6FC", "#EEF6FC");
+      document.getElementById("bottomControlBar").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
+      document.getElementById("shutterBtn").style.backgroundImage = makeGradientPng("#FFF7F0", "#FFF7F0");
+      document.getElementById("shutterInner").style.backgroundImage = makeGradientPng("#FFB347", "#F27405");
+      document.getElementById("btnFinishGroup").style.backgroundImage = makeGradientPng("#EBF7EC", "#D8F0DA");
+      document.getElementById("btnRotateSquare").style.backgroundImage = makeGradientPng("#EBF4FA", "#DAECF7");
+      document.getElementById("statusBox").style.backgroundImage = makeGradientPng("#E3F5E8", "#E3F5E8");
+    }
+
+    // ================= [分類規則與資料夾名稱即時預覽（與 GAS 完全同步）] =================
+    function isNoLocationCategory(cat) {
+      return cat === "實驗室會驗／取樣" || cat === "土方／營建廢棄物";
+    }
+
+    function isOptionalItemCategory(cat) {
+      return cat === "施工現況" || cat === "夜間施工";
+    }
+
+    function isCustomCategoryName(cat) {
+      return DEFAULT_CATEGORIES.indexOf(cat) === -1 && cat !== "__CUSTOM__";
+    }
+
+    function sanitizeLabel(text) {
+      return String(text || "")
+        .trim()
+        .replace(/汙/g, "污")
+        .replace(/[\\/:*?"<>|]/g, "")
+        .replace(/\s*\(\d+\)$/, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function sanitizeFolderSegment(text) {
+      return String(text || "")
+        .trim()
+        .replace(/汙/g, "污")
+        .replace(/[\\/:*?"<>|]/g, "-")
+        .replace(/\s+/g, "")
+        .replace(/-{2,}/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function getTodayMmdd() {
+      const tw = new Date(Date.now() + 8 * 3600 * 1000);
+      const mm = String(tw.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(tw.getUTCDate()).padStart(2, "0");
+      return mm + dd;
+    }
+
+    function buildTopicFolderName(mmdd, category, location, itemContent) {
+      const cat = sanitizeLabel(category) || "施工現況";
+      const loc = sanitizeLabel(location);
+      const item = sanitizeFolderSegment(itemContent);
+      const noLoc = (!loc || loc === "全區" || loc === "全區（不限地點）");
+
+      if (cat === "施工現況" || cat === "夜間施工") {
+        if (noLoc && !item) return mmdd + "-" + cat;
+        const parts = [];
+        if (!noLoc) parts.push(sanitizeFolderSegment(loc));
+        if (item) parts.push(item);
+        if (!item || item.indexOf(cat) === -1) parts.push(cat);
+        return parts.join("-");
+      }
+
+      if (cat === "實驗室會驗／取樣") {
+        if (!item) return mmdd + "-實驗室會驗";
+        if (/(實驗室|會驗|取樣|廠驗)/.test(item)) return item;
+        return item + "-實驗室會驗";
+      }
+
+      if (cat === "土方／營建廢棄物") {
+        if (!item) return mmdd + "-土方營建廢棄物";
+        if (/(跟車|營建|廢棄物|混合物|會勘)/.test(item)) return item;
+        if (/^\d{4}/.test(item)) return item;
+        return mmdd + "-" + item;
+      }
+
+      const parts = [];
+      if (!noLoc) parts.push(sanitizeFolderSegment(loc));
+      if (item) parts.push(item);
+      const cleanCatSeg = sanitizeFolderSegment(cat);
+      if (cleanCatSeg && (!item || item.slice(-cleanCatSeg.length) !== cleanCatSeg)) {
+        parts.push(cleanCatSeg);
+      }
+      return parts.length > 0 ? parts.join("-") : (mmdd + "-" + cleanCatSeg);
+    }
+
+    // ================= [雲端清單快取、渲染與即時同步] =================
+    function getCachedList(storageKey, fallbackArr) {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return fallbackArr.slice();
+    }
+
+    function renderCategoryOptions(list, preferred) {
+      if (!Array.isArray(list) || list.length === 0) return;
+      const sel = document.getElementById("catSelect");
+      const wrap = document.getElementById("customCatWrap");
+      const wasCustom = (sel.value === "__CUSTOM__") && !preferred;
+      const target = preferred || sel.value || localStorage.getItem("wb_cp_last_cat") || list[0];
+
+      const clean = [];
+      const seen = {};
+      list.forEach(item => {
+        const v = sanitizeLabel(item);
+        if (v && v !== "__CUSTOM__" && !seen[v]) {
+          seen[v] = true;
+          clean.push(v);
+        }
+      });
+
+      try { localStorage.setItem("wb_cp_cats_cache", JSON.stringify(clean)); } catch (e) {}
+
+      sel.innerHTML = "";
+      clean.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      });
+      const customOpt = document.createElement("option");
+      customOpt.value = "__CUSTOM__";
+      customOpt.textContent = "➕ 手動新增其他分類...";
+      sel.appendChild(customOpt);
+
+      if (wasCustom) {
+        sel.value = "__CUSTOM__";
+        wrap.classList.add("show");
+      } else if (seen[target]) {
+        sel.value = target;
+        wrap.classList.remove("show");
+        localStorage.setItem("wb_cp_last_cat", target);
+      } else {
+        sel.value = clean[0];
+        wrap.classList.remove("show");
+        localStorage.setItem("wb_cp_last_cat", clean[0]);
+      }
+      refreshCategoryDependentUI(false);
+    }
+
+    function renderLocationOptions(list, preferred) {
+      if (!Array.isArray(list) || list.length === 0) return;
+      const sel = document.getElementById("locSelect");
+      const wrap = document.getElementById("customLocWrap");
+      const wasCustom = (sel.value === "__CUSTOM__") && !preferred;
+      const target = preferred || sel.value || localStorage.getItem("wb_cp_last_loc") || "生物處理池";
+
+      const clean = [];
+      const seen = {};
+      list.forEach(item => {
+        const v = sanitizeLabel(item);
+        if (v && v !== "__CUSTOM__" && v !== "全區" && v !== "全區（不限地點）" && !seen[v]) {
+          seen[v] = true;
+          clean.push(v);
+        }
+      });
+
+      try { localStorage.setItem("wb_cp_locs_cache", JSON.stringify(clean)); } catch (e) {}
+
+      sel.innerHTML = "";
+      const allOpt = document.createElement("option");
+      allOpt.value = "全區";
+      allOpt.textContent = "全區（不限地點）";
+      sel.appendChild(allOpt);
+
+      clean.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      });
+
+      const customOpt = document.createElement("option");
+      customOpt.value = "__CUSTOM__";
+      customOpt.textContent = "➕ 手動新增其他地點...";
+      sel.appendChild(customOpt);
+
+      if (wasCustom) {
+        sel.value = "__CUSTOM__";
+        wrap.classList.add("show");
+      } else if (target === "全區" || seen[target]) {
+        sel.value = target;
+        wrap.classList.remove("show");
+      } else {
+        sel.value = clean[0] || "全區";
+        wrap.classList.remove("show");
+      }
+      updateFolderPreview();
+    }
+
+    function syncConfigFromCloud() {
+      const badge = document.getElementById("cloudSyncBadge");
+      if (badge) badge.innerText = "☁️ 同步清單中...";
+
+      fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "GET_CONFIG" })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res && res.success) {
+          if (res.quickChips && typeof res.quickChips === "object") {
+            quickChipsMap = res.quickChips;
+            try { localStorage.setItem("wb_cp_chips_cache", JSON.stringify(quickChipsMap)); } catch (e) {}
+          }
+          if (Array.isArray(res.categories) && res.categories.length > 0) {
+            renderCategoryOptions(res.categories);
+          }
+          if (Array.isArray(res.locations) && res.locations.length > 0) {
+            renderLocationOptions(res.locations);
+          }
+          if (badge) badge.innerText = "☁️ 雲端名單已同步";
+        } else {
+          if (badge) badge.innerText = "☁️ 已載入名單";
+        }
+      })
+      .catch(() => {
+        if (badge) badge.innerText = "☁️ 離線快取名單";
+      });
+    }
+
+    function pushNewCategoryToCloud(name) {
+      const clean = sanitizeLabel(name);
+      if (!clean || clean === "__CUSTOM__") return;
+      const curList = getCachedList("wb_cp_cats_cache", DEFAULT_CATEGORIES);
+      if (curList.indexOf(clean) === -1) curList.push(clean);
+      renderCategoryOptions(curList, clean);
+      document.getElementById("customCatInput").value = "";
+
+      const badge = document.getElementById("cloudSyncBadge");
+      if (badge) badge.innerText = `☁️ 同步「${clean}」中...`;
+
+      fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "ADD_CATEGORY", name: clean })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res && res.success && Array.isArray(res.categories)) {
+          renderCategoryOptions(res.categories, clean);
+          if (badge) badge.innerText = "☁️ 新分類已同步全員";
+        }
+      })
+      .catch(() => {});
+    }
+
+    function pushNewLocationToCloud(name) {
+      const clean = sanitizeLabel(name);
+      if (!clean || clean === "__CUSTOM__" || clean === "全區") return;
+      const curList = getCachedList("wb_cp_locs_cache", DEFAULT_LOCATIONS);
+      if (curList.indexOf(clean) === -1) curList.push(clean);
+      renderLocationOptions(curList, clean);
+      localStorage.setItem("wb_cp_last_loc", clean);
+      document.getElementById("customLocInput").value = "";
+
+      const badge = document.getElementById("cloudSyncBadge");
+      if (badge) badge.innerText = `☁️ 同步「${clean}」中...`;
+
+      fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "ADD_LOCATION", name: clean })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res && res.success && Array.isArray(res.locations)) {
+          renderLocationOptions(res.locations, clean);
+          if (badge) badge.innerText = "☁️ 新地點已同步全員";
+        }
+      })
+      .catch(() => {});
+    }
+
+    function confirmAddCategory() {
+      const val = sanitizeLabel(document.getElementById("customCatInput").value);
+      if (!val) {
+        alert("請先輸入新的分類名稱！");
+        document.getElementById("customCatInput").focus();
+        return;
+      }
+      pushNewCategoryToCloud(val);
+    }
+
+    function confirmAddLocation() {
+      const val = sanitizeLabel(document.getElementById("customLocInput").value);
+      if (!val || val === "全區") {
+        alert("請先輸入新的地點名稱！");
+        document.getElementById("customLocInput").focus();
+        return;
+      }
+      pushNewLocationToCloud(val);
+    }
+
+    // ================= [互動切換：自動收合地點與更換專屬快捷按鈕] =================
+    function onCatChange() {
+      const val = document.getElementById("catSelect").value;
+      const wrap = document.getElementById("customCatWrap");
+      if (val === "__CUSTOM__") {
+        wrap.classList.add("show");
+        document.getElementById("customCatInput").focus();
+      } else {
+        wrap.classList.remove("show");
+        localStorage.setItem("wb_cp_last_cat", val);
+      }
+      refreshCategoryDependentUI(true);
+    }
+
+    function onLocChange() {
+      const val = document.getElementById("locSelect").value;
+      const wrap = document.getElementById("customLocWrap");
+      if (val === "__CUSTOM__") {
+        wrap.classList.add("show");
+        document.getElementById("customLocInput").focus();
+      } else {
+        wrap.classList.remove("show");
+        if (val !== "全區") {
+          localStorage.setItem("wb_cp_last_loc", val);
+        }
+      }
+      updateFolderPreview();
+    }
+
+    function refreshCategoryDependentUI(userTriggered) {
+      const cat = document.getElementById("catSelect").value;
+      const cardLoc = document.getElementById("cardStepLoc");
+      const itemStepNum = document.getElementById("itemStepNum");
+      const locReqTag = document.getElementById("locReqTag");
+      const itemReqTag = document.getElementById("itemReqTag");
+      const itemInp = document.getElementById("itemInput");
+      const chipsHint = document.getElementById("chipsHint");
+
+      const hideLoc = isNoLocationCategory(cat);
+      const optItem = isOptionalItemCategory(cat) || isCustomCategoryName(cat);
+
+      if (hideLoc) {
+        cardLoc.style.display = "none";
+        itemStepNum.innerText = "2";
+      } else {
+        cardLoc.style.display = "block";
+        itemStepNum.innerText = "3";
+        if (optItem) {
+          locReqTag.innerText = "選填（預設全區）";
+          locReqTag.className = "req-tag optional";
+          if (userTriggered) {
+            document.getElementById("locSelect").value = "全區";
+            document.getElementById("customLocWrap").classList.remove("show");
+          }
+        } else {
+          locReqTag.innerText = "必選";
+          locReqTag.className = "req-tag required";
+          if (userTriggered && document.getElementById("locSelect").value === "全區") {
+            const savedLoc = localStorage.getItem("wb_cp_last_loc") || "生物處理池";
+            const sel = document.getElementById("locSelect");
+            if (Array.from(sel.options).some(o => o.value === savedLoc)) {
+              sel.value = savedLoc;
+            }
+          }
+        }
+      }
+
+      if (optItem) {
+        itemReqTag.innerText = "可留空直接拍";
+        itemReqTag.className = "req-tag optional";
+        itemInp.placeholder = "可留空直接拍，或點下方項目補充";
+        chipsHint.innerText = "👇 可直接按下方拍照，或點選補充說明：";
+        if (userTriggered && isOptionalItemCategory(cat)) {
+          itemInp.value = "";
+        }
+      } else if (cat === "實驗室會驗／取樣") {
+        itemReqTag.innerText = "必填";
+        itemReqTag.className = "req-tag required";
+        itemInp.placeholder = "例如：P42抗浮樁-混凝土實驗室會驗";
+        chipsHint.innerText = "👇 先點常用項目，再補打編號（如 A97、P42）：";
+      } else if (cat === "土方／營建廢棄物") {
+        itemReqTag.innerText = "必填";
+        itemReqTag.className = "req-tag required";
+        itemInp.placeholder = "例如：營建混合物(B4)跟車(KLE-1189)";
+        chipsHint.innerText = "👇 點選土質／丈量，跟車可再補打車牌：";
+      } else {
+        itemReqTag.innerText = "必填";
+        itemReqTag.className = "req-tag required";
+        itemInp.placeholder = "例如：P14抗浮樁-鋼筋籠、導溝(8)";
+        chipsHint.innerText = "👇 可直接點常用項目，再補打編號（如 P14、A25）：";
+      }
+
+      renderQuickChips(cat);
+      updateFolderPreview();
+    }
+
+    function renderQuickChips(cat) {
+      const box = document.getElementById("quickChips");
+      const chips = quickChipsMap[cat] || quickChipsMap["default"] || DEFAULT_QUICK_CHIPS["default"];
+      const curVal = document.getElementById("itemInput").value.trim();
+
+      box.innerHTML = "";
+      chips.forEach(word => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn" + (curVal.indexOf(word) !== -1 ? " picked" : "");
+        btn.textContent = word;
+        btn.onclick = function() { toggleChipWord(btn, word); };
+        box.appendChild(btn);
+      });
+    }
+
+    function toggleChipWord(btn, word) {
+      const inp = document.getElementById("itemInput");
+      let cur = inp.value.trim();
+      if (btn.classList.contains("picked")) {
+        btn.classList.remove("picked");
+        const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        cur = cur.replace(new RegExp("[-\\s]*" + escaped, "g"), "").replace(/^-+|-+$/g, "").trim();
+        inp.value = cur;
+      } else {
+        btn.classList.add("picked");
+        inp.value = cur ? (cur + "-" + word) : word;
+      }
+      updateFolderPreview();
+    }
+
+    function onItemManualEdit() {
+      const cat = document.getElementById("catSelect").value;
+      renderQuickChips(cat);
+      updateFolderPreview();
+    }
+
+    function clearItemContent() {
+      document.getElementById("itemInput").value = "";
+      document.querySelectorAll("#quickChips .chip-btn").forEach(b => b.classList.remove("picked"));
+      updateFolderPreview();
+      document.getElementById("itemInput").focus();
+    }
+
+    function getCurrentSelection() {
+      const catSel = document.getElementById("catSelect").value;
+      const cat = (catSel === "__CUSTOM__")
+        ? sanitizeLabel(document.getElementById("customCatInput").value)
+        : catSel;
+
+      let loc = "全區";
+      if (!isNoLocationCategory(cat)) {
+        const locSel = document.getElementById("locSelect").value;
+        loc = (locSel === "__CUSTOM__")
+          ? sanitizeLabel(document.getElementById("customLocInput").value)
+          : locSel;
+      }
+
+      const item = document.getElementById("itemInput").value.trim();
+      return {
+        cat: cat,
+        loc: loc,
+        item: item,
+        isCustomCat: catSel === "__CUSTOM__",
+        isCustomLoc: !isNoLocationCategory(cat) && document.getElementById("locSelect").value === "__CUSTOM__"
+      };
+    }
+
+    function updateFolderPreview() {
+      const sel = getCurrentSelection();
+      const mmdd = getTodayMmdd();
+      const displayCat = sel.cat || "（請輸入新分類）";
+      const displayLoc = sel.loc || "（請輸入新地點）";
+      const folder = buildTopicFolderName(mmdd, displayCat, displayLoc, sel.item);
+      document.getElementById("folderPreviewText").innerText = `${mmdd} / ${folder}`;
+    }
+
+    function validateAndPrepareSelection() {
+      const sel = getCurrentSelection();
+      if (!sel.cat) {
+        alert("請先選擇或輸入「照片分類」！");
+        return null;
+      }
+      if (!isNoLocationCategory(sel.cat) && !sel.loc) {
+        alert("請先選擇或輸入「施工地點」！");
+        return null;
+      }
+      const needItem = !isOptionalItemCategory(sel.cat) && !isCustomCategoryName(sel.cat);
+      if (needItem && !sel.item) {
+        alert("請先填寫或點選「項目內容」（例如：P14抗浮樁-鋼筋籠）！");
+        document.getElementById("itemInput").focus();
+        return null;
+      }
+
+      if (sel.isCustomCat) pushNewCategoryToCloud(sel.cat);
+      if (sel.isCustomLoc && sel.loc !== "全區") pushNewLocationToCloud(sel.loc);
+      return sel;
+    }
+
+    // ================= [多鏡頭偵測與原生 4:3 超廣角切換引擎] =================
+    function stopCurrentStream() {
+      if (videoStream) {
+        try { videoStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        videoStream = null;
+      }
+    }
+
+    async function openCameraStream(deviceId) {
+      const primaryVideo = {
+        width: { ideal: 1600 },
+        height: { ideal: 1200 },
+        aspectRatio: { ideal: 4 / 3 }
+      };
+      if (deviceId) primaryVideo.deviceId = { exact: deviceId };
+      else primaryVideo.facingMode = { ideal: "environment" };
+
+      try {
+        return await navigator.mediaDevices.getUserMedia({ video: primaryVideo, audio: false });
+      } catch (e1) {
+        const fallbackVideo = deviceId
+          ? { deviceId: { exact: deviceId } }
+          : { facingMode: { ideal: "environment" } };
+        return await navigator.mediaDevices.getUserMedia({ video: fallbackVideo, audio: false });
+      }
+    }
+
+    function attachStreamToVideo(stream) {
+      videoStream = stream;
+      const video = document.getElementById("cameraVideo");
+      video.srcObject = stream;
+      try {
+        const p = video.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch (e) {}
+    }
+
+    function updateLensButtonUI() {
+      const btn = document.getElementById("lensCircleBtn");
+      if (!btn) return;
+      const cur = availableLenses[currentLensIdx];
+      if (!cur) {
+        btn.innerText = "1x";
+        btn.classList.remove("is-wide");
+        return;
+      }
+      btn.innerText = cur.shortLabel;
+      btn.classList.toggle("is-wide", !!cur.isUltraWide);
+    }
+
+    async function discoverRearLenses(activeStream) {
+      const track = activeStream ? activeStream.getVideoTracks()[0] : null;
+      const activeSettings = (track && typeof track.getSettings === "function") ? track.getSettings() : {};
+      const activeDeviceId = activeSettings.deviceId || "";
+      const activeCaps = (track && typeof track.getCapabilities === "function") ? track.getCapabilities() : {};
+
+      let devices = [];
+      try {
+        const all = await navigator.mediaDevices.enumerateDevices();
+        devices = all.filter(d => d.kind === "videoinput");
+      } catch (e) {}
+
+      const frontRegex = /front|user|selfie|facetime|前置|前鏡頭|前置鏡頭/i;
+      const deskRegex = /desk\s*view|桌上視角|continuity/i;
+      const ultraRegex = /ultra\s*wide|0\.5|超廣角|超广角/i;
+      const teleRegex = /telephoto|望遠|望远|長焦|长焦/i;
+      const virtualRegex = /dual|triple|雙鏡頭|三鏡頭|双摄|三摄/i;
+      const mainWideRegex = /^back\s*camera$|^back\s*wide|後置相機|後置廣角|camera2\s*0/i;
+
+      const rearDevices = devices.filter(d => {
+        const lbl = d.label || "";
+        if (d.deviceId === activeDeviceId) return true;
+        if (frontRegex.test(lbl) || deskRegex.test(lbl)) return false;
+        return true;
+      });
+
+      const ultraList = [], mainList = [], otherRearList = [];
+      rearDevices.forEach(d => {
+        const lbl = d.label || "";
+        if (ultraRegex.test(lbl)) {
+          ultraList.push({ kind: "device", deviceId: d.deviceId, shortLabel: "0.5x", rawLabel: lbl || "超廣角鏡頭", isUltraWide: true });
+        } else if (mainWideRegex.test(lbl) || (d.deviceId === activeDeviceId && !teleRegex.test(lbl) && !virtualRegex.test(lbl))) {
+          mainList.push({ kind: "device", deviceId: d.deviceId, shortLabel: "1x", rawLabel: lbl || "主鏡頭", isUltraWide: false });
+        } else if (!virtualRegex.test(lbl) && !teleRegex.test(lbl)) {
+          otherRearList.push({ kind: "device", deviceId: d.deviceId, shortLabel: "", rawLabel: lbl || "後置鏡頭", isUltraWide: false });
+        }
+      });
+
+      const lenses = [];
+      if (ultraList.length > 0) lenses.push(ultraList[0]);
+
+      if (ultraList.length === 0 && activeCaps && activeCaps.zoom && typeof activeCaps.zoom.min === "number" && activeCaps.zoom.min < 0.95) {
+        const minZ = Math.max(0.5, Math.round(activeCaps.zoom.min * 10) / 10);
+        lenses.push({ kind: "zoom", deviceId: activeDeviceId, zoomValue: minZ, shortLabel: `${minZ}x`, rawLabel: `光學廣角 (${minZ}x)`, isUltraWide: true });
+      }
+
+      if (mainList.length > 0) {
+        lenses.push(mainList.find(m => m.deviceId === activeDeviceId) || mainList[0]);
+      } else if (activeDeviceId) {
+        lenses.push({ kind: "device", deviceId: activeDeviceId, shortLabel: "1x", rawLabel: "主鏡頭", isUltraWide: false });
+      }
+
+      if (ultraList.length === 0 && otherRearList.length > 0) {
+        let extraNum = 2;
+        otherRearList.forEach(item => {
+          if (!lenses.some(l => l.kind === "device" && l.deviceId === item.deviceId)) {
+            item.shortLabel = `L${extraNum++}`;
+            lenses.push(item);
+          }
+        });
+      }
+
+      if (lenses.length === 0) {
+        lenses.push({ kind: "device", deviceId: activeDeviceId, shortLabel: "1x", rawLabel: "預設後置鏡頭", isUltraWide: false });
+      }
+
+      availableLenses = lenses;
+      lensesDiscovered = true;
+
+      const activeIdx = availableLenses.findIndex(l => l.kind === "device" && l.deviceId === activeDeviceId);
+      currentLensIdx = (activeIdx >= 0) ? activeIdx : 0;
+
+      const ultraIdx = availableLenses.findIndex(l => l.isUltraWide);
+      let targetIdx = currentLensIdx;
+      if (ultraIdx >= 0) {
+        targetIdx = ultraIdx;
+      } else {
+        const savedLabel = localStorage.getItem("wb_cp_preferred_lens");
+        if (savedLabel) {
+          const savedIdx = availableLenses.findIndex(l => l.rawLabel === savedLabel);
+          if (savedIdx >= 0) targetIdx = savedIdx;
+        }
+      }
+
+      if (targetIdx !== currentLensIdx) {
+        await switchToLensIndex(targetIdx, true);
+      } else {
+        updateLensButtonUI();
+        const cur = availableLenses[currentLensIdx];
+        if (cur) updateStatusDisplay(`🔭 ${cur.shortLabel}｜共 ${availableLenses.length} 顆鏡頭`);
+      }
+    }
+
+    async function switchToLensIndex(targetIdx, isAutoDefault) {
+      if (isSwitchingLens || !availableLenses[targetIdx]) return;
+      const target = availableLenses[targetIdx];
+      const prevIdx = currentLensIdx;
+      isSwitchingLens = true;
+
+      const btn = document.getElementById("lensCircleBtn");
+      if (btn) btn.innerText = "...";
+
+      try {
+        if (target.kind === "zoom") {
+          const track = videoStream ? videoStream.getVideoTracks()[0] : null;
+          if (!track || track.readyState === "ended") {
+            stopCurrentStream();
+            attachStreamToVideo(await openCameraStream(target.deviceId || null));
+          }
+          await videoStream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: target.zoomValue }] });
+          currentLensIdx = targetIdx;
+        } else {
+          const prevTrack = videoStream ? videoStream.getVideoTracks()[0] : null;
+          const prevSettings = (prevTrack && typeof prevTrack.getSettings === "function") ? prevTrack.getSettings() : {};
+          if (prevTrack && prevTrack.readyState === "live" && prevSettings.deviceId === target.deviceId) {
+            const caps = (typeof prevTrack.getCapabilities === "function") ? prevTrack.getCapabilities() : {};
+            if (caps && caps.zoom) {
+              try { await prevTrack.applyConstraints({ advanced: [{ zoom: 1.0 }] }); } catch (e) {}
+            }
+            currentLensIdx = targetIdx;
+          } else {
+            stopCurrentStream();
+            attachStreamToVideo(await openCameraStream(target.deviceId));
+            currentLensIdx = targetIdx;
+          }
+        }
+        if (!isAutoDefault) {
+          try { localStorage.setItem("wb_cp_preferred_lens", target.rawLabel); } catch (e) {}
+        }
+        updateLensButtonUI();
+        updateStatusDisplay(`🔭 已切換 ${target.shortLabel}`);
+      } catch (err) {
+        currentLensIdx = prevIdx;
+        if (!videoStream || !videoStream.getVideoTracks().length || videoStream.getVideoTracks()[0].readyState === "ended") {
+          try { attachStreamToVideo(await openCameraStream(null)); } catch (e2) {}
+        }
+        updateLensButtonUI();
+        updateStatusDisplay("⚠️ 已維持原鏡頭");
+      } finally {
+        isSwitchingLens = false;
+      }
+    }
+
+    function cycleCameraLens() {
+      if (isSwitchingLens) return;
+      if (availableLenses.length <= 1) {
+        updateStatusDisplay("ℹ️ 僅開放 1 顆後置鏡頭");
+        return;
+      }
+      switchToLensIndex((currentLensIdx + 1) % availableLenses.length, false);
+    }
+
+    // ================= [重力感應器：自動判斷橫拍 / 直拍] =================
+    function initOrientationSensor() {
+      if (orientationListenerInitialized) return;
+      const handleOrientation = function(e) {
+        if (e.beta === null || e.gamma === null) return;
+        const radBeta = e.beta * (Math.PI / 180);
+        const radGamma = e.gamma * (Math.PI / 180);
+        const gx = -Math.cos(radBeta) * Math.sin(radGamma);
+        const gy = -Math.sin(radBeta);
+        if (Math.abs(gx) < 0.30 && Math.abs(gy) < 0.30) return;
+
+        let newPose = detectedPhysicalPose;
+        if (Math.abs(gx) > Math.abs(gy) * 1.15) {
+          newPose = (gx > 0) ? "LANDSCAPE_LEFT" : "LANDSCAPE_RIGHT";
+        } else if (Math.abs(gy) > Math.abs(gx) * 1.15) {
+          newPose = "PORTRAIT";
+        }
+        if (newPose !== detectedPhysicalPose) {
+          detectedPhysicalPose = newPose;
+          updatePoseBadgeUI();
+        }
+      };
+
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        DeviceOrientationEvent.requestPermission()
+          .then(state => {
+            if (state === "granted") {
+              window.addEventListener("deviceorientation", handleOrientation, true);
+              orientationListenerInitialized = true;
+            }
+          })
+          .catch(() => {});
+      } else if (typeof window.DeviceOrientationEvent !== "undefined") {
+        window.addEventListener("deviceorientation", handleOrientation, true);
+        orientationListenerInitialized = true;
+      }
+    }
+
+    function getEffectivePose() {
+      return (photoPoseMode === "AUTO") ? detectedPhysicalPose : photoPoseMode;
+    }
+
+    function updatePoseBadgeUI() {
+      const badge = document.getElementById("poseGuideBadge");
+      const label = document.getElementById("poseModeLabel");
+      const eff = getEffectivePose();
+
+      let poseText = "橫拍(頂朝左 4:3)";
+      if (eff === "LANDSCAPE_RIGHT") poseText = "橫拍(頂朝右 4:3)";
+      else if (eff === "PORTRAIT") poseText = "直拍(3:4直式)";
+
+      if (photoPoseMode === "AUTO") {
+        if (badge) badge.innerText = `📐 自動偵測：${poseText}`;
+        if (label) label.innerText = "自動方向";
+      } else {
+        if (badge) badge.innerText = `🔒 已鎖定：${poseText}`;
+        if (eff === "LANDSCAPE_LEFT") label.innerText = "鎖定橫(左)";
+        else if (eff === "PORTRAIT") label.innerText = "鎖定直式";
+        else label.innerText = "鎖定橫(右)";
+      }
+    }
+
+    function cyclePhotoPoseMode() {
+      const modes = ["AUTO", "LANDSCAPE_LEFT", "PORTRAIT", "LANDSCAPE_RIGHT"];
+      photoPoseMode = modes[(modes.indexOf(photoPoseMode) + 1) % modes.length];
+      updatePoseBadgeUI();
+    }
+
+    // ================= [進入拍攝與返回首頁] =================
+    function triggerHomeGallery() {
+      const sel = validateAndPrepareSelection();
+      if (!sel) return;
+      document.getElementById("galleryInput").click();
+    }
+
+    async function startGroupShooting() {
+      const sel = validateAndPrepareSelection();
+      if (!sel) return;
+
+      initOrientationSensor();
+      currentGroupShots = 0;
+      document.getElementById("thumbStrip").innerHTML = '<span class="thumb-empty-hint">📷 按快門連拍</span>';
+
+      const folderName = buildTopicFolderName(getTodayMmdd(), sel.cat, sel.loc, sel.item);
+      document.getElementById("shootingTopicTitle").innerText = `🏗️ ${folderName}`;
+      updateShootingUI();
+      updatePoseBadgeUI();
+
+      document.getElementById("pageHome").style.display = "none";
+      document.getElementById("pageShooting").style.display = "flex";
+
+      try {
+        const needStart = !videoStream || !videoStream.getVideoTracks().length || videoStream.getVideoTracks()[0].readyState === "ended";
+        if (needStart) {
+          const initialStream = await openCameraStream(null);
+          attachStreamToVideo(initialStream);
+          if (!lensesDiscovered) {
+            await discoverRearLenses(initialStream);
+          } else if (availableLenses[currentLensIdx]) {
+            await switchToLensIndex(currentLensIdx, true);
+          }
+        } else {
+          updateLensButtonUI();
+        }
+      } catch (err) {
+        alert("無法啟動鏡頭，請確認允許瀏覽器使用相機權限：" + err);
+      }
+    }
+
+    function finishGroupAndReturn() {
+      currentGroupShots = 0;
+      document.getElementById("pageShooting").style.display = "none";
+      document.getElementById("pageHome").style.display = "block";
+      syncConfigFromCloud();
+    }
+
+    function updateShootingUI() {
+      document.getElementById("shotCounterText").innerText = `📸 已拍 ${currentGroupShots} 張`;
+    }
+
+    // ================= [真實時間、相簿 EXIF 讀取、西元日期浮水印與上傳] =================
+    function formatTaiwanTimeStr(epochMs) {
+      const tw = new Date(epochMs + 8 * 3600 * 1000);
+      const yyyy = tw.getUTCFullYear();
+      const mm = String(tw.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(tw.getUTCDate()).padStart(2, "0");
+      const hh = String(tw.getUTCHours()).padStart(2, "0");
+      const mi = String(tw.getUTCMinutes()).padStart(2, "0");
+      const ss = String(tw.getUTCSeconds()).padStart(2, "0");
+      return `${yyyy}${mm}${dd}_${hh}${mi}${ss}`;
+    }
+
+    function formatTaiwanWatermarkDate(epochMs) {
+      const tw = new Date(epochMs + 8 * 3600 * 1000);
+      const yyyy = tw.getUTCFullYear();
+      const mm = String(tw.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(tw.getUTCDate()).padStart(2, "0");
+      return `${yyyy}/${mm}/${dd}`;
+    }
+
+    function allocateUniqueEpochMs(baseEpochMs) {
+      let ep = (typeof baseEpochMs === "number" && !isNaN(baseEpochMs) && baseEpochMs > 0) ? baseEpochMs : Date.now();
+      while (usedTimeStrSet.has(formatTaiwanTimeStr(ep))) {
+        ep += 1000;
+      }
+      usedTimeStrSet.add(formatTaiwanTimeStr(ep));
+      return ep;
+    }
+
+    function extractOriginalEpochFromDataUrl(dataUrl, fallbackEpochMs) {
+      try {
+        if (typeof piexif !== "undefined" && typeof dataUrl === "string" &&
+            (dataUrl.indexOf("data:image/jpeg") === 0 || dataUrl.indexOf("data:image/jpg") === 0)) {
+          const exifObj = piexif.load(dataUrl);
+          const rawDt =
+            (exifObj && exifObj["Exif"] && exifObj["Exif"][piexif.ExifIFD.DateTimeOriginal]) ||
+            (exifObj && exifObj["Exif"] && exifObj["Exif"][piexif.ExifIFD.DateTimeDigitized]) ||
+            (exifObj && exifObj["0th"] && exifObj["0th"][piexif.ImageIFD.DateTime]);
+          if (rawDt) {
+            const m = String(rawDt).trim().match(/^(\d{4}):(\d{2}):(\d{2})\s+(\d{2}):(\d{2}):(\d{2})/);
+            if (m) {
+              const y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+              const hh = parseInt(m[4], 10), mi = parseInt(m[5], 10), ss = parseInt(m[6], 10);
+              if (y >= 2020 && y <= 2035 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+                return Date.UTC(y, mo - 1, d, hh, mi, ss) - 8 * 3600 * 1000;
+              }
+            }
+          }
+        }
+      } catch (e) {}
+      return (typeof fallbackEpochMs === "number" && fallbackEpochMs > 0) ? fallbackEpochMs : Date.now();
+    }
+
+    function injectExifDateTime(jpegDataUrl, epochMs) {
+      try {
+        if (typeof piexif === "undefined") return jpegDataUrl;
+        const tw = new Date(epochMs + 8 * 3600 * 1000);
+        const yyyy = tw.getUTCFullYear();
+        const mm = String(tw.getUTCMonth() + 1).padStart(2, "0");
+        const dd = String(tw.getUTCDate()).padStart(2, "0");
+        const hh = String(tw.getUTCHours()).padStart(2, "0");
+        const mi = String(tw.getUTCMinutes()).padStart(2, "0");
+        const ss = String(tw.getUTCSeconds()).padStart(2, "0");
+        const exifTimeStr = `${yyyy}:${mm}:${dd} ${hh}:${mi}:${ss}`;
+
+        const zeroth = {};
+        const exif = {};
+        zeroth[piexif.ImageIFD.Make] = "WangBang Construction";
+        zeroth[piexif.ImageIFD.Model] = "WB Construction Camera";
+        zeroth[piexif.ImageIFD.Software] = "WB Construction Photo System";
+        zeroth[piexif.ImageIFD.DateTime] = exifTimeStr;
+        exif[piexif.ExifIFD.DateTimeOriginal] = exifTimeStr;
+        exif[piexif.ExifIFD.DateTimeDigitized] = exifTimeStr;
+
+        const exifBytes = piexif.dump({ "0th": zeroth, "Exif": exif });
+        return piexif.insert(exifBytes, jpegDataUrl);
+      } catch (e) {
+        return jpegDataUrl;
+      }
+    }
+
+    function drawTimestampOnCanvas(ctx, w, h, epochMs) {
+      const dateStr = formatTaiwanWatermarkDate(epochMs || Date.now());
+      const targetBoxH = Math.max(24, Math.floor(h * 0.05));
+      const fontSize = Math.max(14, Math.floor(targetBoxH * 0.72));
+      ctx.font = `bold ${fontSize}px "Microsoft JhengHei", sans-serif`;
+      ctx.textBaseline = "middle";
+
+      const textW = ctx.measureText(dateStr).width;
+      const padX = Math.max(8, Math.floor(fontSize * 0.35));
+      const boxW = textW + padX * 2;
+      const boxH = targetBoxH;
+
+      const marginR = Math.max(10, Math.floor(w * 0.022));
+      const marginB = Math.max(10, Math.floor(h * 0.030));
+      const boxX1 = w - marginR - boxW;
+      const boxY1 = h - marginB - boxH;
+
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(boxX1, boxY1, boxW, boxH);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText(dateStr, boxX1 + padX, boxY1 + boxH / 2);
+    }
+
+    function captureAndOrientPhoto(sourceEl, srcW, srcH, isFromGallery, shotEpochMs) {
+      const orientCanvas = document.getElementById("orientCanvas");
+      const oCtx = orientCanvas.getContext("2d");
+
+      let rotDeg = 0;
+      if (!isFromGallery) {
+        const pose = getEffectivePose();
+        const isStreamPortrait = (srcH > srcW);
+        if (pose === "LANDSCAPE_LEFT") rotDeg = isStreamPortrait ? -90 : 0;
+        else if (pose === "LANDSCAPE_RIGHT") rotDeg = isStreamPortrait ? 90 : 0;
+      }
+
+      if (rotDeg === -90) {
+        orientCanvas.width = srcH; orientCanvas.height = srcW;
+        oCtx.save(); oCtx.translate(0, srcW); oCtx.rotate(-Math.PI / 2);
+        oCtx.drawImage(sourceEl, 0, 0, srcW, srcH); oCtx.restore();
+      } else if (rotDeg === 90) {
+        orientCanvas.width = srcH; orientCanvas.height = srcW;
+        oCtx.save(); oCtx.translate(srcH, 0); oCtx.rotate(Math.PI / 2);
+        oCtx.drawImage(sourceEl, 0, 0, srcW, srcH); oCtx.restore();
+      } else {
+        orientCanvas.width = srcW; orientCanvas.height = srcH;
+        oCtx.drawImage(sourceEl, 0, 0, srcW, srcH);
+      }
+
+      const upW = orientCanvas.width, upH = orientCanvas.height;
+      const isPortraitPhoto = (upH > upW);
+      const outW = isPortraitPhoto ? 1080 : 1440;
+      const outH = isPortraitPhoto ? 1440 : 1080;
+      const targetRatio = outW / outH;
+
+      const canvas = document.getElementById("watermarkCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = outW; canvas.height = outH;
+
+      let cropW, cropH, cropX, cropY;
+      if (upW / upH > targetRatio) {
+        cropH = upH; cropW = Math.round(upH * targetRatio);
+        cropX = Math.round((upW - cropW) / 2); cropY = 0;
+      } else {
+        cropW = upW; cropH = Math.round(upW / targetRatio);
+        cropX = 0; cropY = Math.round((upH - cropH) / 2);
+      }
+
+      ctx.drawImage(orientCanvas, cropX, cropY, cropW, cropH, 0, 0, outW, outH);
+      drawTimestampOnCanvas(ctx, outW, outH, shotEpochMs);
+      return canvas.toDataURL("image/jpeg", 0.92);
+    }
+
+    function takeInstantShot() {
+      const video = document.getElementById("cameraVideo");
+      if (!video || !video.videoWidth) {
+        alert("鏡頭尚未就緒，請稍候 1 秒再按！");
+        return;
+      }
+      const flash = document.getElementById("flashOverlay");
+      flash.style.opacity = "0.85";
+      setTimeout(() => { flash.style.opacity = "0"; }, 100);
+
+      const shotEpochMs = allocateUniqueEpochMs(Date.now());
+      const rawJpegBase64 = captureAndOrientPhoto(video, video.videoWidth, video.videoHeight, false, shotEpochMs);
+      queueUpload(rawJpegBase64, shotEpochMs);
+    }
+
+    function updateStatusDisplay(msg) {
+      const statusBox = document.getElementById("statusBox");
+      const homeStatusBox = document.getElementById("homeStatusBox");
+      if (statusBox) statusBox.innerText = msg;
+      if (homeStatusBox) {
+        homeStatusBox.style.display = "block";
+        homeStatusBox.innerText = msg;
+      }
+    }
+
+    function queueUpload(rawJpegBase64, shotEpochMs) {
+      const sel = getCurrentSelection();
+      currentGroupShots++;
+      const shotNum = currentGroupShots;
+
+      const finalEpochMs = (typeof shotEpochMs === "number" && shotEpochMs > 0)
+        ? shotEpochMs
+        : allocateUniqueEpochMs(Date.now());
+      const timeStr = formatTaiwanTimeStr(finalEpochMs);
+      const watermarkedWithExifBase64 = injectExifDateTime(rawJpegBase64, finalEpochMs);
+
+      updateShootingUI();
+
+      const thumbStrip = document.getElementById("thumbStrip");
+      const hintEl = thumbStrip.querySelector(".thumb-empty-hint");
+      if (hintEl) hintEl.remove();
+
+      const thumb = document.createElement("img");
+      thumb.className = "thumb-item";
+      thumb.src = watermarkedWithExifBase64;
+      thumbStrip.appendChild(thumb);
+      thumbStrip.scrollLeft = thumbStrip.scrollWidth;
+      thumbStrip.scrollTop = thumbStrip.scrollHeight;
+
+      activeUploads++;
+      updateStatusDisplay(`⏳ 上傳中 (尚有 ${activeUploads} 張)...`);
+
+      fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "UPLOAD_PHOTO",
+          base64Data: watermarkedWithExifBase64,
+          category: sel.cat,
+          location: sel.loc,
+          itemContent: sel.item,
+          customTimeStr: timeStr
+        })
+      })
+      .then(r => r.json())
+      .then(res => {
+        activeUploads = Math.max(0, activeUploads - 1);
+        if (res && res.success) {
+          if (activeUploads === 0) {
+            updateStatusDisplay(`✅ 第 ${shotNum} 張已存入「${res.topicFolder}」`);
+          } else {
+            updateStatusDisplay(`⏳ 上傳中 (尚有 ${activeUploads} 張)...`);
+          }
+        } else {
+          updateStatusDisplay(`❌ 失敗：${res ? res.error : ""}`);
+        }
+      })
+      .catch(() => {
+        activeUploads = Math.max(0, activeUploads - 1);
+        updateStatusDisplay("❌ 網路異常，請重試");
+      });
+    }
+
+    function handleGalleryFiles(files) {
+      if (!files || files.length === 0) return;
+      const fileList = Array.from(files);
+      document.getElementById("galleryInput").value = "";
+
+      fileList.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const dataUrl = e.target.result;
+          const origEpochMs = extractOriginalEpochFromDataUrl(dataUrl, file.lastModified);
+          const shotEpochMs = allocateUniqueEpochMs(origEpochMs);
+
+          const img = new Image();
+          img.onload = function() {
+            const rawJpegBase64 = captureAndOrientPhoto(img, img.width, img.height, true, shotEpochMs);
+            queueUpload(rawJpegBase64, shotEpochMs);
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ================= [初始化] =================
+    window.onload = function() {
+      applyBrightThemeBitmaps();
+      try {
+        const cachedChips = localStorage.getItem("wb_cp_chips_cache");
+        if (cachedChips) {
+          const parsed = JSON.parse(cachedChips);
+          if (parsed && typeof parsed === "object") quickChipsMap = parsed;
+        }
+      } catch (e) {}
+
+      renderLocationOptions(getCachedList("wb_cp_locs_cache", DEFAULT_LOCATIONS), localStorage.getItem("wb_cp_last_loc"));
+      renderCategoryOptions(getCachedList("wb_cp_cats_cache", DEFAULT_CATEGORIES), localStorage.getItem("wb_cp_last_cat"));
+      syncConfigFromCloud();
+      updatePoseBadgeUI();
+    };
+  </script>
+</body>
+</html>
