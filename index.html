@@ -334,6 +334,52 @@
       display: none;
     }
 
+    /* 離線本機保險箱警示條（平時隱藏，僅在斷網/待補傳時自動出現，絕不干擾長輩畫面） */
+    .offline-vault-box {
+      margin-top: 12px;
+      padding: 12px 13px;
+      border-radius: 18px;
+      background-color: #FFF7ED;
+      background-size: cover;
+      border: 2px solid #FB923C;
+      color: #9A3412;
+      display: none;
+    }
+    .offline-vault-title {
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .offline-vault-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-vault-retry {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: none;
+      background-color: #EA580C;
+      background-size: cover;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-vault-save {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 2px solid #C2410C;
+      background-color: #FFFFFF;
+      background-size: cover;
+      color: #9A3412;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-vault-retry:active, .btn-vault-save:active { transform: scale(0.96); }
+
     input[type="file"] { display: none; }
 
     /* ================= 【第二頁：最大化取景窗全螢幕相機（原生 4:3・多鏡頭・直橫自動適配）】 ================= */
@@ -748,6 +794,15 @@
     <input type="file" id="galleryInput" accept="image/*" multiple onchange="handleGalleryFiles(this.files)">
 
     <div id="homeStatusBox" class="home-status-box"></div>
+
+    <!-- 離線待補傳保險箱（平時完全隱藏；僅當斷網或上傳暫時失敗有照片留存在手機時自動顯示） -->
+    <div id="offlineVaultBox" class="offline-vault-box">
+      <div id="offlineVaultTitle" class="offline-vault-title">📦 尚有 0 張照片安全存在手機裡（待補傳）</div>
+      <div class="offline-vault-btns">
+        <button id="btnVaultRetry" class="btn-vault-retry" type="button" onclick="retryAllPendingNow()">🔄 立即補傳雲端</button>
+        <button id="btnVaultSave" class="btn-vault-save" type="button" onclick="downloadPendingToPhone()">💾 存回手機備份</button>
+      </div>
+    </div>
   </div>
 
   <!-- ================= 【第二頁：最大化取景窗全螢幕相機】 ================= -->
@@ -857,9 +912,18 @@
 
     let quickChipsMap = JSON.parse(JSON.stringify(DEFAULT_QUICK_CHIPS));
     let currentGroupShots = 0;
-    let activeUploads = 0;
     let videoStream = null;
     const usedTimeStrSet = new Set();
+
+    // 序列化上傳佇列 ＋ IndexedDB 本機離線保險箱狀態（防斷網掉圖、防 GAS 鎖逾時）
+    const MAX_UPLOAD_RETRIES = 3;
+    const IDB_NAME = "wb_construction_offline_vault";
+    const IDB_STORE = "pending_photos";
+    let vaultDbPromise = null;
+    let memoryPendingMap = new Map();
+    let pendingUploadQueue = [];
+    let isProcessingQueue = false;
+    let totalSavedCount = 0;
 
     // 多鏡頭調度狀態（預設優先超廣角 0.5x）
     let availableLenses = [];
@@ -905,6 +969,9 @@
       document.getElementById("btnStartShoot").style.backgroundImage = makeGradientPng("#F59E0B", "#EA580C");
       document.getElementById("btnGalleryHome").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
       document.getElementById("homeStatusBox").style.backgroundImage = makeGradientPng("#EFF8F1", "#EFF8F1");
+      document.getElementById("offlineVaultBox").style.backgroundImage = makeGradientPng("#FFF7ED", "#FFF7ED");
+      document.getElementById("btnVaultRetry").style.backgroundImage = makeGradientPng("#EA580C", "#EA580C");
+      document.getElementById("btnVaultSave").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
       document.getElementById("pageShooting").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
       document.getElementById("controlsRightCol").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
       document.getElementById("blueInfoStrip").style.backgroundImage = makeGradientPng("#EEF6FC", "#EEF6FC");
@@ -1715,6 +1782,7 @@
       document.getElementById("pageShooting").style.display = "none";
       document.getElementById("pageHome").style.display = "block";
       syncConfigFromCloud();
+      refreshVaultBanner();
     }
 
     function updateShootingUI() {
@@ -1899,10 +1967,228 @@
       }
     }
 
-    function queueUpload(rawJpegBase64, shotEpochMs) {
+    // ================= [IndexedDB 本機離線保險箱 ＋ 序列化排隊上傳 ＋ 自動重試] =================
+    function openVaultDb() {
+      if (vaultDbPromise) return vaultDbPromise;
+      vaultDbPromise = new Promise(resolve => {
+        try {
+          if (!window.indexedDB) { resolve(null); return; }
+          const req = window.indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = function(e) {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: "id" });
+            }
+          };
+          req.onsuccess = function(e) { resolve(e.target.result); };
+          req.onerror = function() { resolve(null); };
+        } catch (err) {
+          resolve(null);
+        }
+      });
+      return vaultDbPromise;
+    }
+
+    async function vaultPutRecord(rec) {
+      memoryPendingMap.set(rec.id, rec);
+      const db = await openVaultDb();
+      if (!db) return;
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(rec);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    async function vaultDeleteRecord(id) {
+      memoryPendingMap.delete(id);
+      const db = await openVaultDb();
+      if (!db) return;
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    async function vaultGetAllRecords() {
+      const db = await openVaultDb();
+      if (!db) {
+        return Array.from(memoryPendingMap.values()).sort((a, b) => a.createdAt - b.createdAt);
+      }
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => {
+            const list = (req.result || []).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            list.forEach(r => memoryPendingMap.set(r.id, r));
+            resolve(list);
+          };
+          req.onerror = () => resolve(Array.from(memoryPendingMap.values()));
+        } catch (e) {
+          resolve(Array.from(memoryPendingMap.values()));
+        }
+      });
+    }
+
+    async function refreshVaultBanner() {
+      const all = await vaultGetAllRecords();
+      const box = document.getElementById("offlineVaultBox");
+      const title = document.getElementById("offlineVaultTitle");
+      if (!box || !title) return;
+
+      const failedOrWaiting = all.filter(r => !r.inFlight);
+      if (all.length === 0) {
+        box.style.display = "none";
+        return;
+      }
+
+      // 若目前正在排隊上傳中，只顯示低調進度；若已暫停（斷網/重試失敗），明顯顯示保險箱與逃生鈕
+      if (!isProcessingQueue && failedOrWaiting.length > 0) {
+        box.style.display = "block";
+        title.innerText = `📦 尚有 ${all.length} 張照片安全存在手機裡（未遺失！恢復網路會自動補傳，或點下方按鈕）`;
+      } else if (all.length > 0 && box.style.display === "block") {
+        title.innerText = `⏳ 正在從手機保險箱補傳中（剩餘 ${all.length} 張）...`;
+      }
+    }
+
+    function sleepMs(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function postJsonSafe(payloadObj) {
+      const resp = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify(payloadObj)
+      });
+      const text = await resp.text();
+      let parsed = null;
+      try {
+        parsed = JSON.parse(text);
+      } catch (e) {
+        throw new Error("GAS 暫時忙碌（回傳非 JSON）");
+      }
+      if (!parsed || !parsed.success) {
+        throw new Error((parsed && parsed.error) ? parsed.error : "雲端回傳失敗");
+      }
+      return parsed;
+    }
+
+    async function uploadSingleRecordWithRetry(rec) {
+      let lastErr = null;
+      for (let attempt = 1; attempt <= MAX_UPLOAD_RETRIES; attempt++) {
+        if (navigator.onLine === false) {
+          throw new Error("手機目前無網路連線");
+        }
+        try {
+          return await postJsonSafe({
+            action: "UPLOAD_PHOTO",
+            base64Data: rec.base64Data,
+            category: rec.category,
+            location: rec.location,
+            itemContent: rec.itemContent,
+            customTimeStr: rec.customTimeStr
+          });
+        } catch (err) {
+          lastErr = err;
+          if (attempt < MAX_UPLOAD_RETRIES) {
+            updateStatusDisplay(`🔄 雲端忙碌，自動重試 (${attempt}/${MAX_UPLOAD_RETRIES})...`);
+            await sleepMs(1500 * attempt);
+          }
+        }
+      }
+      throw lastErr || new Error("上傳逾時");
+    }
+
+    async function processUploadQueue() {
+      if (isProcessingQueue) return;
+      isProcessingQueue = true;
+
+      try {
+        while (pendingUploadQueue.length > 0) {
+          const rec = pendingUploadQueue[0];
+          rec.inFlight = true;
+          updateStatusDisplay(`⏳ 排隊上傳中 (剩餘 ${pendingUploadQueue.length} 張)...`);
+          await refreshVaultBanner();
+
+          try {
+            const res = await uploadSingleRecordWithRetry(rec);
+            pendingUploadQueue.shift();
+            await vaultDeleteRecord(rec.id);
+            totalSavedCount++;
+
+            if (pendingUploadQueue.length === 0) {
+              updateStatusDisplay(`✅ 已存入「${res.topicFolder}」（本批共 ${totalSavedCount} 張）`);
+            } else {
+              updateStatusDisplay(`✅ 已存 1 張，繼續上傳 (剩餘 ${pendingUploadQueue.length} 張)...`);
+            }
+          } catch (err) {
+            rec.inFlight = false;
+            // 保留在 IndexedDB 保險箱裡，退出本輪等待恢復網路或手動點補傳，絕不遺失！
+            pendingUploadQueue = [];
+            updateStatusDisplay(`📦 暫無網路/忙碌，照片已安全存於手機待補傳`);
+            break;
+          }
+        }
+      } finally {
+        isProcessingQueue = false;
+        await refreshVaultBanner();
+      }
+    }
+
+    async function retryAllPendingNow() {
+      if (isProcessingQueue) {
+        updateStatusDisplay("⏳ 已經在補傳中，請稍候...");
+        return;
+      }
+      const all = await vaultGetAllRecords();
+      if (all.length === 0) {
+        await refreshVaultBanner();
+        updateStatusDisplay("✅ 所有照片皆已成功上傳雲端！");
+        return;
+      }
+      const existingIds = new Set(pendingUploadQueue.map(x => x.id));
+      all.forEach(r => {
+        if (!existingIds.has(r.id)) pendingUploadQueue.push(r);
+      });
+      totalSavedCount = 0;
+      processUploadQueue();
+    }
+
+    async function downloadPendingToPhone() {
+      const all = await vaultGetAllRecords();
+      if (all.length === 0) {
+        alert("目前沒有待補傳的照片喔！");
+        return;
+      }
+      if (!confirm(`共有 ${all.length} 張尚未上傳的照片，確定要逐張下載存回手機備份嗎？`)) {
+        return;
+      }
+      for (let i = 0; i < all.length; i++) {
+        const rec = all[i];
+        try {
+          const a = document.createElement("a");
+          a.href = rec.base64Data;
+          a.download = `${rec.customTimeStr}.jpg`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          await sleepMs(450);
+        } catch (e) {}
+      }
+      alert(`已觸發下載 ${all.length} 張照片至手機下載資料夾！\n（雲端保險箱仍會保留這些照片，直到你之後連網補傳成功為止）`);
+    }
+
+    async function queueUpload(rawJpegBase64, shotEpochMs) {
       const sel = getCurrentSelection();
       currentGroupShots++;
-      const shotNum = currentGroupShots;
 
       const finalEpochMs = (typeof shotEpochMs === "number" && shotEpochMs > 0)
         ? shotEpochMs
@@ -1923,37 +2209,21 @@
       thumbStrip.scrollLeft = thumbStrip.scrollWidth;
       thumbStrip.scrollTop = thumbStrip.scrollHeight;
 
-      activeUploads++;
-      updateStatusDisplay(`⏳ 上傳中 (尚有 ${activeUploads} 張)...`);
+      const rec = {
+        id: `${timeStr}_${Math.random().toString(36).slice(2, 7)}`,
+        createdAt: Date.now(),
+        base64Data: watermarkedWithExifBase64,
+        category: sel.cat,
+        location: sel.loc,
+        itemContent: sel.item,
+        customTimeStr: timeStr,
+        inFlight: false
+      };
 
-      fetch(GAS_WEB_APP_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "UPLOAD_PHOTO",
-          base64Data: watermarkedWithExifBase64,
-          category: sel.cat,
-          location: sel.loc,
-          itemContent: sel.item,
-          customTimeStr: timeStr
-        })
-      })
-      .then(r => r.json())
-      .then(res => {
-        activeUploads = Math.max(0, activeUploads - 1);
-        if (res && res.success) {
-          if (activeUploads === 0) {
-            updateStatusDisplay(`✅ 第 ${shotNum} 張已存入「${res.topicFolder}」`);
-          } else {
-            updateStatusDisplay(`⏳ 上傳中 (尚有 ${activeUploads} 張)...`);
-          }
-        } else {
-          updateStatusDisplay(`❌ 失敗：${res ? res.error : ""}`);
-        }
-      })
-      .catch(() => {
-        activeUploads = Math.max(0, activeUploads - 1);
-        updateStatusDisplay("❌ 網路異常，請重試");
-      });
+      // 先落盤存進手機 IndexedDB 保險箱，就算立刻斷網或關網頁也 100% 不掉圖！
+      await vaultPutRecord(rec);
+      pendingUploadQueue.push(rec);
+      processUploadQueue();
     }
 
     function handleGalleryFiles(files) {
@@ -1979,7 +2249,12 @@
       });
     }
 
-    // ================= [初始化] =================
+    // ================= [初始化與網路恢復自動補傳] =================
+    window.addEventListener("online", function() {
+      syncConfigFromCloud();
+      retryAllPendingNow();
+    });
+
     window.onload = function() {
       applyBrightThemeBitmaps();
       try {
@@ -1994,6 +2269,14 @@
       renderCategoryOptions(getCachedList("wb_cp_cats_cache", DEFAULT_CATEGORIES), localStorage.getItem("wb_cp_last_cat"));
       syncConfigFromCloud();
       updatePoseBadgeUI();
+      // 若上次斷網仍有留存於手機保險箱的照片，開啟網頁自動補傳
+      refreshVaultBanner().then(() => {
+        if (navigator.onLine !== false) {
+          vaultGetAllRecords().then(list => {
+            if (list.length > 0) retryAllPendingNow();
+          });
+        }
+      });
     };
   </script>
 </body>
