@@ -931,10 +931,14 @@
     let lensesDiscovered = false;
     let isSwitchingLens = false;
 
-    // 重力感應智慧方向偵測狀態
+    // 重力感應智慧方向偵測狀態（改以三軸重力加速度 devicemotion 為主，免受 iOS 歐拉角萬向節翻轉影響）
     let photoPoseMode = "AUTO";
     let detectedPhysicalPose = "LANDSCAPE_LEFT";
     let orientationListenerInitialized = false;
+    let hasMotionSensorData = false;
+    let smoothUpX = 0;
+    let smoothUpY = 0;
+    let hasSmoothGravity = false;
 
     // 強制淺色位圖保護（避免手機深色模式反色）
     function makeGradientPng(c1, c2) {
@@ -1668,41 +1672,121 @@
       switchToLensIndex((currentLensIdx + 1) % availableLenses.length, false);
     }
 
-    // ================= [重力感應器：自動判斷橫拍 / 直拍] =================
-    function initOrientationSensor() {
-      if (orientationListenerInitialized) return;
-      const handleOrientation = function(e) {
-        if (e.beta === null || e.gamma === null) return;
-        const radBeta = e.beta * (Math.PI / 180);
-        const radGamma = e.gamma * (Math.PI / 180);
-        const gx = -Math.cos(radBeta) * Math.sin(radGamma);
-        const gy = -Math.sin(radBeta);
-        if (Math.abs(gx) < 0.30 && Math.abs(gy) < 0.30) return;
+    // ================= [重力感應器：三軸重力加速度防萬向節翻轉，無懼直向鎖定與 iOS 歐拉角跳號] =================
+    function getScreenOrientationAngle() {
+      if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === "number") {
+        return window.screen.orientation.angle;
+      }
+      if (typeof window.orientation === "number") {
+        return window.orientation;
+      }
+      return 0;
+    }
 
-        let newPose = detectedPhysicalPose;
-        if (Math.abs(gx) > Math.abs(gy) * 1.15) {
-          newPose = (gx > 0) ? "LANDSCAPE_LEFT" : "LANDSCAPE_RIGHT";
-        } else if (Math.abs(gy) > Math.abs(gx) * 1.15) {
-          newPose = "PORTRAIT";
-        }
-        if (newPose !== detectedPhysicalPose) {
-          detectedPhysicalPose = newPose;
+    function applyPoseFromGravity(rawUpX, rawUpY) {
+      if (!hasSmoothGravity) {
+        smoothUpX = rawUpX;
+        smoothUpY = rawUpY;
+        hasSmoothGravity = true;
+      } else {
+        smoothUpX = smoothUpX * 0.75 + rawUpX * 0.25;
+        smoothUpY = smoothUpY * 0.75 + rawUpY * 0.25;
+      }
+
+      // 手機接近平放朝天/朝地時維持原方向，避免雜訊亂跳
+      if (Math.abs(smoothUpX) < 3.5 && Math.abs(smoothUpY) < 3.5) return;
+
+      let newPose = detectedPhysicalPose;
+      if (Math.abs(smoothUpX) > Math.abs(smoothUpY) * 1.25) {
+        newPose = (smoothUpX > 0) ? "LANDSCAPE_LEFT" : "LANDSCAPE_RIGHT";
+      } else if (Math.abs(smoothUpY) > Math.abs(smoothUpX) * 1.25) {
+        newPose = "PORTRAIT";
+      }
+
+      if (newPose !== detectedPhysicalPose) {
+        detectedPhysicalPose = newPose;
+        updatePoseBadgeUI();
+      }
+    }
+
+    function syncPoseFromScreenOrientation() {
+      const ang = ((getScreenOrientationAngle() % 360) + 360) % 360;
+      if (ang === 90) {
+        if (detectedPhysicalPose !== "LANDSCAPE_LEFT") {
+          detectedPhysicalPose = "LANDSCAPE_LEFT";
           updatePoseBadgeUI();
         }
+        return true;
+      }
+      if (ang === 270) {
+        if (detectedPhysicalPose !== "LANDSCAPE_RIGHT") {
+          detectedPhysicalPose = "LANDSCAPE_RIGHT";
+          updatePoseBadgeUI();
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function initOrientationSensor() {
+      if (orientationListenerInitialized) return;
+
+      const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      // iOS Safari 的 accelerationIncludingGravity 符號與 W3C/Android 相反（iOS 朝上為負、Android 朝上為正）
+      const gravitySign = isIOSDevice ? -1 : 1;
+
+      const handleMotion = function(e) {
+        if (syncPoseFromScreenOrientation()) return;
+        const acc = e.accelerationIncludingGravity;
+        if (!acc || acc.x === null || acc.y === null) return;
+        if (acc.x === 0 && acc.y === 0 && (acc.z === 0 || acc.z === null)) return;
+
+        hasMotionSensorData = true;
+        applyPoseFromGravity(acc.x * gravitySign, acc.y * gravitySign);
       };
 
-      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-        DeviceOrientationEvent.requestPermission()
+      const handleOrientationFallback = function(e) {
+        if (hasMotionSensorData) return;
+        if (syncPoseFromScreenOrientation()) return;
+        if (e.beta === null || e.gamma === null) return;
+
+        const radBeta = e.beta * (Math.PI / 180);
+        const radGamma = e.gamma * (Math.PI / 180);
+        const upX = -Math.cos(radBeta) * Math.sin(radGamma) * 9.8;
+        const upY = Math.sin(radBeta) * 9.8;
+        applyPoseFromGravity(upX, upY);
+      };
+
+      const attachListeners = function() {
+        if (orientationListenerInitialized) return;
+        window.addEventListener("devicemotion", handleMotion, true);
+        window.addEventListener("deviceorientation", handleOrientationFallback, true);
+        window.addEventListener("orientationchange", syncPoseFromScreenOrientation, true);
+        if (window.screen && window.screen.orientation && typeof window.screen.orientation.addEventListener === "function") {
+          window.screen.orientation.addEventListener("change", syncPoseFromScreenOrientation);
+        }
+        orientationListenerInitialized = true;
+        syncPoseFromScreenOrientation();
+      };
+
+      const reqFn =
+        (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function")
+          ? () => DeviceMotionEvent.requestPermission()
+          : (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function")
+            ? () => DeviceOrientationEvent.requestPermission()
+            : null;
+
+      if (reqFn) {
+        reqFn()
           .then(state => {
             if (state === "granted") {
-              window.addEventListener("deviceorientation", handleOrientation, true);
-              orientationListenerInitialized = true;
+              attachListeners();
             }
           })
           .catch(() => {});
-      } else if (typeof window.DeviceOrientationEvent !== "undefined") {
-        window.addEventListener("deviceorientation", handleOrientation, true);
-        orientationListenerInitialized = true;
+      } else if (typeof window.DeviceMotionEvent !== "undefined" || typeof window.DeviceOrientationEvent !== "undefined") {
+        attachListeners();
       }
     }
 
@@ -1779,6 +1863,7 @@
 
     function finishGroupAndReturn() {
       currentGroupShots = 0;
+      photoPoseMode = "AUTO";
       document.getElementById("pageShooting").style.display = "none";
       document.getElementById("pageHome").style.display = "block";
       syncConfigFromCloud();
