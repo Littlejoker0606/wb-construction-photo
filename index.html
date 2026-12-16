@@ -1959,6 +1959,8 @@
       const dateStr = formatTaiwanWatermarkDate(epochMs || Date.now());
       const targetBoxH = Math.max(24, Math.floor(h * 0.05));
       const fontSize = Math.max(14, Math.floor(targetBoxH * 0.72));
+
+      ctx.save();
       ctx.font = `bold ${fontSize}px "Microsoft JhengHei", sans-serif`;
       ctx.textBaseline = "middle";
 
@@ -1971,11 +1973,23 @@
       const marginB = Math.max(10, Math.floor(h * 0.030));
       const boxX1 = w - marginR - boxW;
       const boxY1 = h - marginB - boxH;
+      const textX = boxX1 + padX;
+      const textY = boxY1 + boxH / 2;
 
-      ctx.fillStyle = "#000000";
-      ctx.fillRect(boxX1, boxY1, boxW, boxH);
+      ctx.lineJoin = "round";
+      ctx.miterLimit = 2;
+      ctx.lineWidth = Math.max(2, Math.round(fontSize * 0.14));
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.78)";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+      ctx.shadowBlur = Math.max(2, Math.round(fontSize * 0.12));
+      ctx.shadowOffsetX = 1;
+      ctx.shadowOffsetY = 1;
+      ctx.strokeText(dateStr, textX, textY);
+
+      ctx.shadowColor = "transparent";
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillText(dateStr, boxX1 + padX, boxY1 + boxH / 2);
+      ctx.fillText(dateStr, textX, textY);
+      ctx.restore();
     }
 
     function captureAndOrientPhoto(sourceEl, srcW, srcH, isFromGallery, shotEpochMs) {
