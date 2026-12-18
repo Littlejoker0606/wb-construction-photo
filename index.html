@@ -380,6 +380,239 @@
     }
     .btn-vault-retry:active, .btn-vault-save:active { transform: scale(0.96); }
 
+    /* ================= 【長輩友善：保存照片到手機相簿按鈕與清單頁】 ================= */
+    .btn-saved-home {
+      display: none;
+      width: 100%;
+      margin-top: 10px;
+      padding: 15px 14px;
+      border-radius: 16px;
+      border: 2.5px solid #16A34A;
+      background-color: #DCFCE7;
+      background-size: cover;
+      color: #14532D;
+      font-size: 18px;
+      font-weight: 900;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.16);
+      letter-spacing: 0.4px;
+    }
+    .btn-saved-home:active { transform: scale(0.98); }
+    .saved-home-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #15803D;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 900;
+      vertical-align: middle;
+    }
+
+    #pageSavedPhotos {
+      display: none;
+      width: 100%;
+      max-width: 560px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: #F0F9F4;
+      background-size: cover;
+      padding-bottom: 32px;
+    }
+    .saved-top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      background-color: #15803D;
+      background-size: cover;
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    }
+    .btn-saved-back {
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-saved-back:active { transform: scale(0.96); }
+    .saved-top-title {
+      font-size: 16px;
+      font-weight: 900;
+      text-align: right;
+      line-height: 1.25;
+    }
+    .saved-panel-body {
+      padding: 12px 14px;
+    }
+    .saved-guide-banner {
+      background-color: #DCFCE7;
+      border: 2px solid #86EFAC;
+      border-radius: 14px;
+      padding: 11px 13px;
+      color: #14532D;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .saved-group-card {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    }
+    .saved-group-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .saved-group-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #0F172A;
+      word-break: break-all;
+      line-height: 1.35;
+    }
+    .saved-group-meta {
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748B;
+      margin-top: 3px;
+    }
+    .saved-pill {
+      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .saved-pill.pending { background: #FEF3C7; color: #92400E; }
+    .saved-pill.done { background: #DCFCE7; color: #166534; }
+    .saved-thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .saved-thumb-tile {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 2.5px solid transparent;
+      background: #E2E8F0;
+      cursor: pointer;
+    }
+    .saved-thumb-tile.selected { border-color: #16A34A; }
+    .saved-thumb-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .saved-thumb-check {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    .saved-thumb-tile.selected .saved-thumb-check { background: #16A34A; color: #FFFFFF; }
+    .saved-thumb-tile:not(.selected) .saved-thumb-check { background: rgba(255, 255, 255, 0.9); color: #64748B; }
+    .saved-thumb-time {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 2px 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+    .saved-action-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .saved-batch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .btn-save-primary {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 15.5px;
+      font-weight: 900;
+      color: #FFFFFF;
+      background: #16A34A;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+    .btn-save-primary:active { transform: scale(0.97); }
+    .btn-save-primary.is-saved {
+      background: #DCFCE7;
+      color: #166534;
+      border: 2px solid #86EFAC;
+    }
+    .btn-save-primary:disabled {
+      background: #CBD5E1;
+      color: #64748B;
+      cursor: not-allowed;
+    }
+    .btn-save-toggle {
+      flex-shrink: 0;
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #334155;
+      background: #F1F5F9;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-save-toggle:active { transform: scale(0.97); }
+    .saved-footer-note {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #64748B;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
     input[type="file"] { display: none; }
 
     /* ================= 【第二頁：最大化取景窗全螢幕相機（原生 4:3・多鏡頭・直橫自動適配）】 ================= */
@@ -505,6 +738,56 @@
       background: rgba(245, 136, 32, 0.92);
       color: #FFFFFF;
       border-color: #FFE0B8;
+    }
+
+    .torch-circle-btn {
+      position: absolute;
+      bottom: 8px;
+      left: 64px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2.5px solid #94A3B8;
+      background: rgba(24, 19, 15, 0.78);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      color: #E2E8F0;
+      font-size: 18px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 12;
+      user-select: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+    }
+    .torch-circle-btn:active { transform: scale(0.90); }
+    .torch-circle-btn.is-on {
+      background: rgba(250, 204, 21, 0.94);
+      color: #1E293B;
+      border-color: #FEF08A;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.75);
+    }
+
+    .focus-reticle {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      margin-left: -34px;
+      margin-top: -34px;
+      border: 2.5px solid #FACC15;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      z-index: 14;
+      opacity: 0;
+      transform: scale(1.25);
+      transition: transform 0.18s ease-out, opacity 0.22s ease;
+    }
+    .focus-reticle.active {
+      opacity: 1;
+      transform: scale(1);
     }
 
     .landscape-guide {
@@ -690,6 +973,7 @@
       .camera-left-col { width: auto; height: 100%; }
       .floating-top-bar { top: 8px; left: max(10px, env(safe-area-inset-left)); right: 10px; }
       .lens-circle-btn { bottom: 10px; left: max(12px, env(safe-area-inset-left)); }
+      .torch-circle-btn { bottom: 10px; left: calc(max(12px, env(safe-area-inset-left)) + 54px); }
       .controls-right-col { width: auto; height: 100%; flex-direction: row; }
       .blue-info-strip {
         width: 64px; height: 100%; min-height: 0; max-height: none;
@@ -791,6 +1075,9 @@
     <!-- 超大顆主按鈕 -->
     <div id="btnStartShoot" class="btn-shoot-huge" onclick="startGroupShooting()">📷 開始現場拍照</div>
     <div id="btnGalleryHome" class="btn-gallery-big" onclick="triggerHomeGallery()">🖼️ 從手機相簿選照片上傳</div>
+    <div id="btnSavedPhotosHome" class="btn-saved-home" onclick="openSavedPhotosPage()">
+      💾 保存照片到手機相簿 <span id="savedHomeBadge" class="saved-home-badge">近2天 0張</span>
+    </div>
     <input type="file" id="galleryInput" accept="image/*" multiple onchange="handleGalleryFiles(this.files)">
 
     <div id="homeStatusBox" class="home-status-box"></div>
@@ -805,6 +1092,23 @@
     </div>
   </div>
 
+  <!-- ================= 【保存照片到手機相簿專頁（純保存、長輩友善）】 ================= -->
+  <div id="pageSavedPhotos">
+    <div id="savedTopBar" class="saved-top-bar">
+      <button type="button" class="btn-saved-back" onclick="closeSavedPhotosPage()">← 返回首頁</button>
+      <div id="savedTopTitle" class="saved-top-title">💾 保存照片到手機</div>
+    </div>
+    <div class="saved-panel-body">
+      <div class="saved-guide-banner">
+        👇 點下方綠色按鈕，跳出畫面後按「<b>儲存影像</b>」就會存進手機相簿
+      </div>
+      <div id="savedGroupList"></div>
+      <div class="saved-footer-note">
+        僅保留本機最近 2 天（最多 350 張）現場拍攝之照片；已上傳雲端之舊檔滿額會自動清理，不佔手機空間。
+      </div>
+    </div>
+  </div>
+
   <!-- ================= 【第二頁：最大化取景窗全螢幕相機】 ================= -->
   <div id="pageShooting">
     <div class="shooting-layout">
@@ -815,10 +1119,12 @@
             <div id="shotCounterText" class="floating-shot-pill">📸 已拍 0 張</div>
           </div>
 
-          <video id="cameraVideo" autoplay playsinline muted></video>
+          <video id="cameraVideo" autoplay playsinline muted onclick="handleViewfinderTap(event)"></video>
           <div id="flashOverlay"></div>
+          <div id="focusReticle" class="focus-reticle"></div>
 
-          <div id="lensCircleBtn" class="lens-circle-btn" onclick="cycleCameraLens()" title="切換廣角 / 標準鏡頭">1x</div>
+          <div id="lensCircleBtn" class="lens-circle-btn" onclick="cycleCameraLens()" title="切換標準 / 廣角鏡頭">1x</div>
+          <div id="torchCircleBtn" class="torch-circle-btn" onclick="toggleCameraTorch()" title="開啟 / 關閉夜間補光燈">🔦</div>
           <div id="poseGuideBadge" class="landscape-guide">📐 自動偵測：橫拍(頂朝左)</div>
         </div>
       </div>
@@ -915,21 +1221,42 @@
     let videoStream = null;
     const usedTimeStrSet = new Set();
 
-    // 序列化上傳佇列 ＋ IndexedDB 本機離線保險箱狀態（防斷網掉圖、防 GAS 鎖逾時）
-    const MAX_UPLOAD_RETRIES = 3;
+    // 序列化上傳佇列 ＋ IndexedDB 本機離線保險箱／純保存相簿狀態（防斷網掉圖、防高負載逾時）
+    const MAX_UPLOAD_RETRIES = 4;
+    const UPLOAD_TIMEOUT_MS = 35000;
+    const CONFIG_SYNC_COOLDOWN_MS = 5 * 60 * 1000;
     const IDB_NAME = "wb_construction_offline_vault";
+    const IDB_VERSION = 2;
     const IDB_STORE = "pending_photos";
+    const IDB_SAVED_META_STORE = "saved_meta";
+    const IDB_SAVED_BLOB_STORE = "saved_blobs";
+    const MAX_SAVED_PHOTOS = 350;
+    const MAX_SAVED_AGE_MS = 2 * 24 * 60 * 60 * 1000;
+    const SHARE_BATCH_SIZE = 10;
+    const MAX_LIVE_THUMBS = 30;
     let vaultDbPromise = null;
     let memoryPendingMap = new Map();
     let pendingUploadQueue = [];
     let isProcessingQueue = false;
     let totalSavedCount = 0;
+    let lastConfigSyncMs = 0;
+    let autoRetryTimer = null;
 
-    // 多鏡頭調度狀態（預設優先超廣角 0.5x）
+    // 手機本機相簿留底頁狀態
+    let cachedSavedMetaList = [];
+    const savedExpandedGroups = new Set();
+    const savedUnselectedIds = new Set();
+    let isSavingBatchNow = false;
+
+    // 多鏡頭調度、對焦與夜間補光燈狀態（預設優先 1x 主鏡頭以確保最佳自動對焦）
     let availableLenses = [];
     let currentLensIdx = 0;
     let lensesDiscovered = false;
     let isSwitchingLens = false;
+    let torchEnabled = false;
+    let torchSupported = false;
+    let focusReticleTimer = null;
+    let focusRestoreTimer = null;
 
     // 重力感應智慧方向偵測狀態（改以三軸重力加速度 devicemotion 為主，免受 iOS 歐拉角萬向節翻轉影響）
     let photoPoseMode = "AUTO";
@@ -972,6 +1299,9 @@
       document.getElementById("folderPreviewBox").style.backgroundImage = makeGradientPng("#FFFBEA", "#FFFBEA");
       document.getElementById("btnStartShoot").style.backgroundImage = makeGradientPng("#F59E0B", "#EA580C");
       document.getElementById("btnGalleryHome").style.backgroundImage = makeGradientPng("#FFFFFF", "#FFFFFF");
+      document.getElementById("btnSavedPhotosHome").style.backgroundImage = makeGradientPng("#DCFCE7", "#BBF7D0");
+      document.getElementById("pageSavedPhotos").style.backgroundImage = makeGradientPng("#F0F9F4", "#E6F4EC");
+      document.getElementById("savedTopBar").style.backgroundImage = makeGradientPng("#15803D", "#166534");
       document.getElementById("homeStatusBox").style.backgroundImage = makeGradientPng("#EFF8F1", "#EFF8F1");
       document.getElementById("offlineVaultBox").style.backgroundImage = makeGradientPng("#FFF7ED", "#FFF7ED");
       document.getElementById("btnVaultRetry").style.backgroundImage = makeGradientPng("#EA580C", "#EA580C");
@@ -1173,17 +1503,34 @@
       updateFolderPreview();
     }
 
-    function syncConfigFromCloud() {
+    function fetchWithTimeout(url, options, timeoutMs) {
+      if (typeof AbortController === "undefined") {
+        return fetch(url, options);
+      }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => {
+        try { ctrl.abort(); } catch (e) {}
+      }, timeoutMs || 30000);
+      const merged = Object.assign({}, options || {}, { signal: ctrl.signal });
+      return fetch(url, merged).finally(() => clearTimeout(timer));
+    }
+
+    function syncConfigFromCloud(force) {
+      const now = Date.now();
+      if (!force && lastConfigSyncMs > 0 && (now - lastConfigSyncMs) < CONFIG_SYNC_COOLDOWN_MS) {
+        return;
+      }
       const badge = document.getElementById("cloudSyncBadge");
       if (badge) badge.innerText = "☁️ 同步清單中...";
 
-      fetch(GAS_WEB_APP_URL, {
+      fetchWithTimeout(GAS_WEB_APP_URL, {
         method: "POST",
         body: JSON.stringify({ action: "GET_CONFIG" })
-      })
+      }, 15000)
       .then(r => r.json())
       .then(res => {
         if (res && res.success) {
+          lastConfigSyncMs = Date.now();
           if (res.quickChips && typeof res.quickChips === "object") {
             quickChipsMap = res.quickChips;
             try { localStorage.setItem("wb_cp_chips_cache", JSON.stringify(quickChipsMap)); } catch (e) {}
@@ -1470,12 +1817,151 @@
       return sel;
     }
 
-    // ================= [多鏡頭偵測與原生 4:3 超廣角切換引擎] =================
+    // ================= [多鏡頭偵測、自動對焦強化與夜間補光燈引擎] =================
+    async function setTorchState(turnOn) {
+      const track = (videoStream && videoStream.getVideoTracks) ? videoStream.getVideoTracks()[0] : null;
+      if (!track || track.readyState !== "live" || !torchSupported) {
+        torchEnabled = false;
+        updateTorchButtonUI();
+        return false;
+      }
+      try {
+        await track.applyConstraints({ advanced: [{ torch: !!turnOn }] });
+        torchEnabled = !!turnOn;
+        updateTorchButtonUI();
+        return true;
+      } catch (e) {
+        torchEnabled = false;
+        updateTorchButtonUI();
+        return false;
+      }
+    }
+
+    function updateTorchButtonUI() {
+      const btn = document.getElementById("torchCircleBtn");
+      if (!btn) return;
+      btn.style.display = torchSupported ? "flex" : "none";
+      btn.classList.toggle("is-on", !!torchEnabled);
+      btn.innerText = torchEnabled ? "⚡" : "🔦";
+    }
+
+    function refreshTorchSupport(track) {
+      torchEnabled = false;
+      torchSupported = false;
+      try {
+        if (track && typeof track.getCapabilities === "function") {
+          const caps = track.getCapabilities() || {};
+          torchSupported = !!caps.torch;
+        }
+      } catch (e) {
+        torchSupported = false;
+      }
+      updateTorchButtonUI();
+    }
+
+    async function toggleCameraTorch() {
+      if (!torchSupported) {
+        updateStatusDisplay("ℹ️ 此鏡頭不支援網頁補光燈");
+        return;
+      }
+      const nextState = !torchEnabled;
+      const ok = await setTorchState(nextState);
+      if (ok) {
+        updateStatusDisplay(nextState ? "⚡ 夜間補光燈已開啟" : "🔦 夜間補光燈已關閉");
+      } else {
+        updateStatusDisplay("⚠️ 無法切換補光燈（部分手機限制）");
+      }
+    }
+
+    async function applyAutoFocusConstraints(track) {
+      if (!track || track.readyState !== "live" || typeof track.getCapabilities !== "function") return;
+      try {
+        const caps = track.getCapabilities() || {};
+        const adv = {};
+        if (Array.isArray(caps.focusMode) && caps.focusMode.indexOf("continuous") >= 0) {
+          adv.focusMode = "continuous";
+        }
+        if (Array.isArray(caps.exposureMode) && caps.exposureMode.indexOf("continuous") >= 0) {
+          adv.exposureMode = "continuous";
+        }
+        if (Object.keys(adv).length > 0) {
+          await track.applyConstraints({ advanced: [adv] });
+        }
+      } catch (e) {}
+    }
+
+    async function handleViewfinderTap(ev) {
+      const container = document.getElementById("cameraContainer");
+      const video = document.getElementById("cameraVideo");
+      const reticle = document.getElementById("focusReticle");
+      if (!container || !video || !reticle) return;
+
+      const cRect = container.getBoundingClientRect();
+      const tapX = ev.clientX - cRect.left;
+      const tapY = ev.clientY - cRect.top;
+      reticle.style.left = `${Math.max(36, Math.min(cRect.width - 36, tapX))}px`;
+      reticle.style.top = `${Math.max(36, Math.min(cRect.height - 36, tapY))}px`;
+      reticle.classList.remove("active");
+      void reticle.offsetWidth;
+      reticle.classList.add("active");
+      if (focusReticleTimer) clearTimeout(focusReticleTimer);
+      focusReticleTimer = setTimeout(() => { reticle.classList.remove("active"); }, 950);
+
+      const curLens = availableLenses[currentLensIdx];
+      const track = (videoStream && videoStream.getVideoTracks) ? videoStream.getVideoTracks()[0] : null;
+      if (!track || track.readyState !== "live") return;
+
+      let triggeredHardwareFocus = false;
+      try {
+        const caps = (typeof track.getCapabilities === "function") ? (track.getCapabilities() || {}) : {};
+        const vRect = video.getBoundingClientRect();
+        const normX = Math.max(0.05, Math.min(0.95, (ev.clientX - vRect.left) / Math.max(1, vRect.width)));
+        const normY = Math.max(0.05, Math.min(0.95, (ev.clientY - vRect.top) / Math.max(1, vRect.height)));
+        const focusModes = Array.isArray(caps.focusMode) ? caps.focusMode : [];
+
+        if (focusModes.indexOf("single-shot") >= 0) {
+          const singleAdv = { focusMode: "single-shot" };
+          if (caps.pointsOfInterest) singleAdv.pointsOfInterest = [{ x: normX, y: normY }];
+          await track.applyConstraints({ advanced: [singleAdv] });
+          triggeredHardwareFocus = true;
+
+          if (focusModes.indexOf("continuous") >= 0) {
+            if (focusRestoreTimer) clearTimeout(focusRestoreTimer);
+            focusRestoreTimer = setTimeout(() => {
+              applyAutoFocusConstraints(track);
+            }, 1600);
+          }
+        } else if (focusModes.indexOf("continuous") >= 0) {
+          const contAdv = { focusMode: "continuous" };
+          if (caps.pointsOfInterest) contAdv.pointsOfInterest = [{ x: normX, y: normY }];
+          await track.applyConstraints({ advanced: [contAdv] });
+          triggeredHardwareFocus = true;
+        }
+      } catch (e) {}
+
+      if (curLens && curLens.isUltraWide) {
+        updateStatusDisplay("💡 0.5x 近拍易糊，點左下角切 1x 最清楚");
+      } else if (triggeredHardwareFocus) {
+        updateStatusDisplay("🎯 已重新對焦");
+      }
+    }
+
     function stopCurrentStream() {
+      if (focusRestoreTimer) {
+        clearTimeout(focusRestoreTimer);
+        focusRestoreTimer = null;
+      }
       if (videoStream) {
+        const track = videoStream.getVideoTracks ? videoStream.getVideoTracks()[0] : null;
+        if (track && torchEnabled) {
+          try { track.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {}
+        }
         try { videoStream.getTracks().forEach(t => t.stop()); } catch (e) {}
         videoStream = null;
       }
+      torchEnabled = false;
+      torchSupported = false;
+      updateTorchButtonUI();
     }
 
     async function openCameraStream(deviceId) {
@@ -1505,6 +1991,11 @@
         const p = video.play();
         if (p && typeof p.catch === "function") p.catch(() => {});
       } catch (e) {}
+      const track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+      if (track) {
+        applyAutoFocusConstraints(track);
+        refreshTorchSupport(track);
+      }
     }
 
     function updateLensButtonUI() {
@@ -1592,24 +2083,21 @@
       const activeIdx = availableLenses.findIndex(l => l.kind === "device" && l.deviceId === activeDeviceId);
       currentLensIdx = (activeIdx >= 0) ? activeIdx : 0;
 
-      const ultraIdx = availableLenses.findIndex(l => l.isUltraWide);
-      let targetIdx = currentLensIdx;
-      if (ultraIdx >= 0) {
-        targetIdx = ultraIdx;
-      } else {
-        const savedLabel = localStorage.getItem("wb_cp_preferred_lens");
-        if (savedLabel) {
-          const savedIdx = availableLenses.findIndex(l => l.rawLabel === savedLabel);
-          if (savedIdx >= 0) targetIdx = savedIdx;
-        }
-      }
+      // 預設優先選用 1x 主鏡頭（全機型皆支援快速自動對焦，避免標準版 iPhone 0.5x 定焦近拍模糊）
+      const mainIdx = availableLenses.findIndex(l => !l.isUltraWide);
+      let targetIdx = (mainIdx >= 0) ? mainIdx : currentLensIdx;
 
       if (targetIdx !== currentLensIdx) {
         await switchToLensIndex(targetIdx, true);
       } else {
         updateLensButtonUI();
+        const curTrack = activeStream ? activeStream.getVideoTracks()[0] : null;
+        if (curTrack) {
+          applyAutoFocusConstraints(curTrack);
+          refreshTorchSupport(curTrack);
+        }
         const cur = availableLenses[currentLensIdx];
-        if (cur) updateStatusDisplay(`🔭 ${cur.shortLabel}｜共 ${availableLenses.length} 顆鏡頭`);
+        if (cur) updateStatusDisplay(`🎯 ${cur.shortLabel} 主鏡頭自動對焦｜共 ${availableLenses.length} 顆鏡頭`);
       }
     }
 
@@ -1649,8 +2137,17 @@
         if (!isAutoDefault) {
           try { localStorage.setItem("wb_cp_preferred_lens", target.rawLabel); } catch (e) {}
         }
+        const activeTrack = videoStream && videoStream.getVideoTracks ? videoStream.getVideoTracks()[0] : null;
+        if (activeTrack) {
+          applyAutoFocusConstraints(activeTrack);
+          refreshTorchSupport(activeTrack);
+        }
         updateLensButtonUI();
-        updateStatusDisplay(`🔭 已切換 ${target.shortLabel}`);
+        updateStatusDisplay(
+          target.isUltraWide
+            ? `🔭 已切 ${target.shortLabel} 超廣角（近拍請切 1x）`
+            : `🎯 已切 ${target.shortLabel} 主鏡頭（自動對焦）`
+        );
       } catch (err) {
         currentLensIdx = prevIdx;
         if (!videoStream || !videoStream.getVideoTracks().length || videoStream.getVideoTracks()[0].readyState === "ended") {
@@ -1864,10 +2361,12 @@
     function finishGroupAndReturn() {
       currentGroupShots = 0;
       photoPoseMode = "AUTO";
+      if (torchEnabled) setTorchState(false);
       document.getElementById("pageShooting").style.display = "none";
       document.getElementById("pageHome").style.display = "block";
-      syncConfigFromCloud();
+      syncConfigFromCloud(false);
       refreshVaultBanner();
+      refreshSavedPhotosHomeBtn();
     }
 
     function updateShootingUI() {
@@ -2053,7 +2552,36 @@
 
       const shotEpochMs = allocateUniqueEpochMs(Date.now());
       const rawJpegBase64 = captureAndOrientPhoto(video, video.videoWidth, video.videoHeight, false, shotEpochMs);
-      queueUpload(rawJpegBase64, shotEpochMs);
+      const thumbDataUrl = createThumbnailFromCanvas(document.getElementById("watermarkCanvas"));
+      queueUpload(rawJpegBase64, shotEpochMs, true, thumbDataUrl);
+    }
+
+    function createThumbnailFromCanvas(srcCanvas) {
+      try {
+        if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) return "";
+        const maxSide = 240;
+        const scale = Math.min(1, maxSide / Math.max(srcCanvas.width, srcCanvas.height));
+        const tw = Math.max(60, Math.round(srcCanvas.width * scale));
+        const th = Math.max(60, Math.round(srcCanvas.height * scale));
+        const c = document.createElement("canvas");
+        c.width = tw;
+        c.height = th;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(srcCanvas, 0, 0, tw, th);
+        return c.toDataURL("image/jpeg", 0.72);
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function dataUrlToJpegBlob(dataUrl) {
+      const parts = String(dataUrl || "").split(",");
+      const b64 = parts.length > 1 ? parts[1] : parts[0];
+      const binStr = atob(b64);
+      const len = binStr.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binStr.charCodeAt(i);
+      return new Blob([bytes], { type: "image/jpeg" });
     }
 
     function updateStatusDisplay(msg) {
@@ -2066,17 +2594,23 @@
       }
     }
 
-    // ================= [IndexedDB 本機離線保險箱 ＋ 序列化排隊上傳 ＋ 自動重試] =================
+    // ================= [IndexedDB v2：離線待補傳保險箱 ＋ 手機相簿留底（原圖/縮圖分離） ＋ 高穩定上傳佇列] =================
     function openVaultDb() {
       if (vaultDbPromise) return vaultDbPromise;
       vaultDbPromise = new Promise(resolve => {
         try {
           if (!window.indexedDB) { resolve(null); return; }
-          const req = window.indexedDB.open(IDB_NAME, 1);
+          const req = window.indexedDB.open(IDB_NAME, IDB_VERSION);
           req.onupgradeneeded = function(e) {
             const db = e.target.result;
             if (!db.objectStoreNames.contains(IDB_STORE)) {
               db.createObjectStore(IDB_STORE, { keyPath: "id" });
+            }
+            if (!db.objectStoreNames.contains(IDB_SAVED_META_STORE)) {
+              db.createObjectStore(IDB_SAVED_META_STORE, { keyPath: "id" });
+            }
+            if (!db.objectStoreNames.contains(IDB_SAVED_BLOB_STORE)) {
+              db.createObjectStore(IDB_SAVED_BLOB_STORE, { keyPath: "id" });
             }
           };
           req.onsuccess = function(e) { resolve(e.target.result); };
@@ -2086,6 +2620,456 @@
         }
       });
       return vaultDbPromise;
+    }
+
+    async function savedGetAllMeta() {
+      const db = await openVaultDb();
+      if (!db || !db.objectStoreNames.contains(IDB_SAVED_META_STORE)) return [];
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(IDB_SAVED_META_STORE, "readonly");
+          const req = tx.objectStore(IDB_SAVED_META_STORE).getAll();
+          req.onsuccess = () => {
+            const list = (req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            resolve(list);
+          };
+          req.onerror = () => resolve([]);
+        } catch (e) { resolve([]); }
+      });
+    }
+
+    async function savedDeleteIds(ids) {
+      if (!ids || ids.length === 0) return;
+      const db = await openVaultDb();
+      if (!db || !db.objectStoreNames.contains(IDB_SAVED_META_STORE)) return;
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction([IDB_SAVED_META_STORE, IDB_SAVED_BLOB_STORE], "readwrite");
+          const metaStore = tx.objectStore(IDB_SAVED_META_STORE);
+          const blobStore = tx.objectStore(IDB_SAVED_BLOB_STORE);
+          ids.forEach(id => {
+            metaStore.delete(id);
+            blobStore.delete(id);
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    async function pruneSavedPhotosIfNeeded(extraDropCount) {
+      try {
+        const all = await savedGetAllMeta();
+        const now = Date.now();
+        const dropSet = new Set();
+
+        // 1. 優先清除超過 2 天（48 小時）且已上傳之舊留底
+        all.forEach(item => {
+          if (item.uploaded && (now - (item.createdAt || 0)) > MAX_SAVED_AGE_MS) {
+            dropSet.add(item.id);
+          }
+        });
+
+        // 2. 若仍超過 350 張上限（或遇到空間不足），從最舊已上傳開始汰換，絕不刪未上傳雲端檔
+        const remain = all.filter(item => !dropSet.has(item.id));
+        const limit = Math.max(10, MAX_SAVED_PHOTOS - (extraDropCount || 0));
+        if (remain.length > limit) {
+          const oldestFirst = remain.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          let needDrop = remain.length - limit;
+          for (let i = 0; i < oldestFirst.length && needDrop > 0; i++) {
+            if (oldestFirst[i].uploaded) {
+              dropSet.add(oldestFirst[i].id);
+              needDrop--;
+            }
+          }
+          // 極端空間緊急狀況才連同最舊未標記項目清出空間（待補傳區 pending_photos 永遠不受影響）
+          for (let i = 0; i < oldestFirst.length && needDrop > 0; i++) {
+            if (!dropSet.has(oldestFirst[i].id)) {
+              dropSet.add(oldestFirst[i].id);
+              needDrop--;
+            }
+          }
+        }
+
+        if (dropSet.size > 0) {
+          await savedDeleteIds(Array.from(dropSet));
+        }
+      } catch (e) {}
+    }
+
+    async function savePhotoToLocalAlbum(metaRec, jpegBlob) {
+      const db = await openVaultDb();
+      if (!db || !db.objectStoreNames.contains(IDB_SAVED_META_STORE)) return;
+
+      const writeOnce = () => new Promise((resolve, reject) => {
+        try {
+          const tx = db.transaction([IDB_SAVED_META_STORE, IDB_SAVED_BLOB_STORE], "readwrite");
+          tx.objectStore(IDB_SAVED_META_STORE).put(metaRec);
+          tx.objectStore(IDB_SAVED_BLOB_STORE).put({ id: metaRec.id, blob: jpegBlob });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error || new Error("IDB write error"));
+          tx.onabort = () => reject(tx.error || new Error("IDB abort"));
+        } catch (e) {
+          reject(e);
+        }
+      });
+
+      try {
+        await writeOnce();
+      } catch (err) {
+        // 若手機剩餘空間吃緊（QuotaExceededError），先清出 30 張最舊備份再重試，絕不阻擋現場拍照！
+        await pruneSavedPhotosIfNeeded(30);
+        try { await writeOnce(); } catch (e2) {}
+      }
+
+      await pruneSavedPhotosIfNeeded(0);
+      refreshSavedPhotosHomeBtn();
+    }
+
+    async function markLocalSavedMetaFlag(id, patch) {
+      const db = await openVaultDb();
+      if (!db || !db.objectStoreNames.contains(IDB_SAVED_META_STORE)) return;
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(IDB_SAVED_META_STORE, "readwrite");
+          const store = tx.objectStore(IDB_SAVED_META_STORE);
+          const req = store.get(id);
+          req.onsuccess = () => {
+            const existing = req.result;
+            if (existing) {
+              Object.assign(existing, patch);
+              store.put(existing);
+            }
+          };
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    async function loadSavedBlobsByIds(ids) {
+      const db = await openVaultDb();
+      if (!db || !db.objectStoreNames.contains(IDB_SAVED_BLOB_STORE)) return new Map();
+      const map = new Map();
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(IDB_SAVED_BLOB_STORE, "readonly");
+          const store = tx.objectStore(IDB_SAVED_BLOB_STORE);
+          ids.forEach(id => {
+            const req = store.get(id);
+            req.onsuccess = () => {
+              if (req.result && req.result.blob) map.set(id, req.result.blob);
+            };
+          });
+          tx.oncomplete = () => resolve(map);
+          tx.onerror = () => resolve(map);
+        } catch (e) { resolve(map); }
+      });
+    }
+
+    async function refreshSavedPhotosHomeBtn() {
+      const btn = document.getElementById("btnSavedPhotosHome");
+      const badge = document.getElementById("savedHomeBadge");
+      if (!btn || !badge) return;
+      const list = await savedGetAllMeta();
+      cachedSavedMetaList = list;
+      if (list.length === 0) {
+        btn.style.display = "none";
+      } else {
+        btn.style.display = "block";
+        badge.innerText = `近2天 ${list.length}張`;
+      }
+    }
+
+    async function openSavedPhotosPage() {
+      await pruneSavedPhotosIfNeeded(0);
+      cachedSavedMetaList = await savedGetAllMeta();
+      document.getElementById("pageHome").style.display = "none";
+      document.getElementById("pageSavedPhotos").style.display = "block";
+      window.scrollTo(0, 0);
+      renderSavedPhotosList();
+    }
+
+    function closeSavedPhotosPage() {
+      document.getElementById("pageSavedPhotos").style.display = "none";
+      document.getElementById("pageHome").style.display = "block";
+      refreshSavedPhotosHomeBtn();
+    }
+
+    function formatShortTimeLabel(customTimeStr) {
+      const m = String(customTimeStr || "").match(/_(\d{2})(\d{2})(\d{2})$/);
+      return m ? `${m[1]}:${m[2]}:${m[3]}` : "";
+    }
+
+    function renderSavedPhotosList() {
+      const listEl = document.getElementById("savedGroupList");
+      const topTitle = document.getElementById("savedTopTitle");
+      if (!listEl) return;
+
+      const all = cachedSavedMetaList || [];
+      if (topTitle) topTitle.innerText = `💾 保存照片到手機（${all.length} 張）`;
+
+      if (all.length === 0) {
+        listEl.innerHTML = '<div class="saved-group-card" style="text-align:center;color:#64748B;font-weight:800;padding:28px 14px;">目前近 2 天沒有現場拍攝的照片喔！</div>';
+        return;
+      }
+
+      // 依「日期｜工項資料夾」分組（最新拍的工項排在最上方）
+      const groupMap = new Map();
+      all.forEach(item => {
+        const gKey = item.groupKey || `${item.mmdd || ""}｜${item.folderName || "施工現況"}`;
+        if (!groupMap.has(gKey)) {
+          groupMap.set(gKey, {
+            key: gKey,
+            mmdd: item.mmdd || "",
+            folderName: item.folderName || "施工現況",
+            items: []
+          });
+        }
+        groupMap.get(gKey).items.push(item);
+      });
+
+      listEl.innerHTML = "";
+      groupMap.forEach(group => {
+        // 組內依拍攝時間正序排列，第 1～10 張順序清楚好核對
+        group.items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        const total = group.items.length;
+        const savedCnt = group.items.filter(x => x.savedToPhone).length;
+        const uploadedCnt = group.items.filter(x => x.uploaded).length;
+        const isExpanded = savedExpandedGroups.has(group.key);
+        const displayDate = group.mmdd.length === 4 ? `${group.mmdd.slice(0, 2)}/${group.mmdd.slice(2, 4)}` : group.mmdd;
+
+        const card = document.createElement("div");
+        card.className = "saved-group-card";
+
+        // 標題列
+        const head = document.createElement("div");
+        head.className = "saved-group-head";
+
+        const titleWrap = document.createElement("div");
+        titleWrap.style.minWidth = "0";
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "saved-group-title";
+        titleDiv.innerText = `📁 ${displayDate}｜${group.folderName}`;
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "saved-group-meta";
+        const uploadNote = (uploadedCnt === total)
+          ? "均已上傳雲端"
+          : `已上傳 ${uploadedCnt}/${total} 張`;
+        metaDiv.innerText = total > SHARE_BATCH_SIZE
+          ? `共 ${total} 張（自動分 ${Math.ceil(total / SHARE_BATCH_SIZE)} 批保存，${uploadNote}）`
+          : `共 ${total} 張（${uploadNote}）`;
+        titleWrap.appendChild(titleDiv);
+        titleWrap.appendChild(metaDiv);
+
+        const pill = document.createElement("span");
+        if (savedCnt === total) {
+          pill.className = "saved-pill done";
+          pill.innerText = "✅ 已保存";
+        } else if (savedCnt > 0) {
+          pill.className = "saved-pill pending";
+          pill.innerText = `已存 ${savedCnt}/${total}`;
+        } else {
+          pill.className = "saved-pill pending";
+          pill.innerText = "未保存";
+        }
+
+        head.appendChild(titleWrap);
+        head.appendChild(pill);
+        card.appendChild(head);
+
+        // 展開縮圖區（預設收合，點「看照片」才渲染小縮圖，確保 300 張零卡頓）
+        if (isExpanded) {
+          const grid = document.createElement("div");
+          grid.className = "saved-thumb-grid";
+          group.items.forEach(item => {
+            const selected = !savedUnselectedIds.has(item.id);
+            const tile = document.createElement("div");
+            tile.className = "saved-thumb-tile" + (selected ? " selected" : "");
+            tile.onclick = () => {
+              if (savedUnselectedIds.has(item.id)) savedUnselectedIds.delete(item.id);
+              else savedUnselectedIds.add(item.id);
+              renderSavedPhotosList();
+            };
+
+            const img = document.createElement("img");
+            img.src = item.thumbDataUrl || "";
+            img.loading = "lazy";
+            tile.appendChild(img);
+
+            const chk = document.createElement("div");
+            chk.className = "saved-thumb-check";
+            chk.innerText = selected ? "✓" : "";
+            tile.appendChild(chk);
+
+            const tm = document.createElement("div");
+            tm.className = "saved-thumb-time";
+            tm.innerText = (item.savedToPhone ? "✓ " : "") + formatShortTimeLabel(item.customTimeStr);
+            tile.appendChild(tm);
+
+            grid.appendChild(tile);
+          });
+          card.appendChild(grid);
+        }
+
+        // 操作按鈕區：<=10 張單顆大按鈕；>10 張自動分批（若展開挑圖則依已選張數分批）
+        const activeItems = isExpanded
+          ? group.items.filter(x => !savedUnselectedIds.has(x.id))
+          : group.items;
+
+        if (activeItems.length > SHARE_BATCH_SIZE) {
+          const batchGrid = document.createElement("div");
+          batchGrid.className = "saved-batch-grid";
+          for (let start = 0; start < activeItems.length; start += SHARE_BATCH_SIZE) {
+            const chunk = activeItems.slice(start, start + SHARE_BATCH_SIZE);
+            const endNum = start + chunk.length;
+            const chunkSaved = chunk.every(x => x.savedToPhone);
+            const bBtn = document.createElement("button");
+            bBtn.type = "button";
+            bBtn.className = "btn-save-primary" + (chunkSaved ? " is-saved" : "");
+            bBtn.disabled = isSavingBatchNow;
+            bBtn.innerText = chunkSaved
+              ? `✅ 第 ${start + 1}～${endNum} 張已存`
+              : `💾 存第 ${start + 1}～${endNum} 張`;
+            bBtn.onclick = () => savePhotoItemsToPhone(chunk, group.folderName);
+            batchGrid.appendChild(bBtn);
+          }
+          card.appendChild(batchGrid);
+
+          const toggleRow = document.createElement("div");
+          toggleRow.className = "saved-action-row";
+          const tBtn = document.createElement("button");
+          tBtn.type = "button";
+          tBtn.className = "btn-save-toggle";
+          tBtn.style.width = "100%";
+          tBtn.innerText = isExpanded ? "▲ 收合照片預覽" : `👀 看照片 / 挑選單張（共 ${total} 張）`;
+          tBtn.onclick = () => {
+            if (savedExpandedGroups.has(group.key)) savedExpandedGroups.delete(group.key);
+            else savedExpandedGroups.add(group.key);
+            renderSavedPhotosList();
+          };
+          toggleRow.appendChild(tBtn);
+          card.appendChild(toggleRow);
+        } else {
+          const row = document.createElement("div");
+          row.className = "saved-action-row";
+
+          const sBtn = document.createElement("button");
+          sBtn.type = "button";
+          const allActiveSaved = activeItems.length > 0 && activeItems.every(x => x.savedToPhone);
+          sBtn.className = "btn-save-primary" + (allActiveSaved ? " is-saved" : "");
+          sBtn.disabled = isSavingBatchNow || activeItems.length === 0;
+          if (activeItems.length === 0) {
+            sBtn.innerText = "請先勾選至少 1 張照片";
+          } else if (allActiveSaved) {
+            sBtn.innerText = `✅ 已存相簿（可再存 ${activeItems.length} 張）`;
+          } else {
+            const prefix = (isExpanded && activeItems.length < total) ? "已選 " : "這組 ";
+            sBtn.innerText = `💾 保存${prefix}${activeItems.length} 張到相簿`;
+          }
+          sBtn.onclick = () => savePhotoItemsToPhone(activeItems, group.folderName);
+
+          const tBtn = document.createElement("button");
+          tBtn.type = "button";
+          tBtn.className = "btn-save-toggle";
+          tBtn.innerText = isExpanded ? "▲ 收合" : "👀 看照片";
+          tBtn.onclick = () => {
+            if (savedExpandedGroups.has(group.key)) savedExpandedGroups.delete(group.key);
+            else savedExpandedGroups.add(group.key);
+            renderSavedPhotosList();
+          };
+
+          row.appendChild(sBtn);
+          row.appendChild(tBtn);
+          card.appendChild(row);
+        }
+
+        listEl.appendChild(card);
+      });
+    }
+
+    async function savePhotoItemsToPhone(items, folderLabel) {
+      if (isSavingBatchNow || !items || items.length === 0) return;
+      isSavingBatchNow = true;
+      renderSavedPhotosList();
+
+      try {
+        const ids = items.map(x => x.id);
+        const blobMap = await loadSavedBlobsByIds(ids);
+        const files = [];
+        const readyIds = [];
+
+        items.forEach(item => {
+          const blob = blobMap.get(item.id);
+          if (blob) {
+            const fname = item.fileName || `${item.customTimeStr || item.id}.jpg`;
+            try {
+              files.push(new File([blob], fname, { type: "image/jpeg", lastModified: item.createdAt || Date.now() }));
+            } catch (e) {
+              files.push(blob);
+            }
+            readyIds.push(item.id);
+          }
+        });
+
+        if (files.length === 0) {
+          alert("這批照片的原圖已被系統自動清理，無法保存。");
+          return;
+        }
+
+        // 優先呼叫手機原生系統選單（iPhone 點「儲存 N 張影像」即可直接存進照片 App）
+        let handledByShare = false;
+        let userCancelled = false;
+        if (navigator.share && typeof navigator.canShare === "function") {
+          try {
+            if (navigator.canShare({ files: files })) {
+              handledByShare = true;
+              await navigator.share({
+                files: files,
+                title: `施工照片（${folderLabel || ""}）`
+              });
+            }
+          } catch (shareErr) {
+            if (shareErr && shareErr.name === "AbortError") {
+              userCancelled = true;
+            } else {
+              handledByShare = false;
+            }
+          }
+        }
+
+        if (userCancelled) {
+          return;
+        }
+
+        // 若裝置不支援多檔原生分享（如舊版 Android 或電腦瀏覽器），自動改以批次下載保存
+        if (!handledByShare) {
+          for (let i = 0; i < files.length; i++) {
+            const f = files[i];
+            const objUrl = URL.createObjectURL(f);
+            try {
+              const a = document.createElement("a");
+              a.href = objUrl;
+              a.download = f.name || `photo_${i + 1}.jpg`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              await sleepMs(380);
+            } finally {
+              setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+            }
+          }
+          alert(`已觸發保存 ${files.length} 張照片至手機下載資料夾！`);
+        }
+
+        for (let i = 0; i < readyIds.length; i++) {
+          await markLocalSavedMetaFlag(readyIds[i], { savedToPhone: true });
+        }
+        cachedSavedMetaList = await savedGetAllMeta();
+      } finally {
+        isSavingBatchNow = false;
+        renderSavedPhotosList();
+      }
     }
 
     async function vaultPutRecord(rec) {
@@ -2163,10 +3147,18 @@
     }
 
     async function postJsonSafe(payloadObj) {
-      const resp = await fetch(GAS_WEB_APP_URL, {
-        method: "POST",
-        body: JSON.stringify(payloadObj)
-      });
+      let resp;
+      try {
+        resp = await fetchWithTimeout(GAS_WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify(payloadObj)
+        }, UPLOAD_TIMEOUT_MS);
+      } catch (fetchErr) {
+        if (fetchErr && fetchErr.name === "AbortError") {
+          throw new Error("上傳逾時（網路訊號偏弱）");
+        }
+        throw fetchErr;
+      }
       const text = await resp.text();
       let parsed = null;
       try {
@@ -2182,6 +3174,7 @@
 
     async function uploadSingleRecordWithRetry(rec) {
       let lastErr = null;
+      const backoffMs = [1500, 3500, 7000, 12000];
       for (let attempt = 1; attempt <= MAX_UPLOAD_RETRIES; attempt++) {
         if (navigator.onLine === false) {
           throw new Error("手機目前無網路連線");
@@ -2198,8 +3191,9 @@
         } catch (err) {
           lastErr = err;
           if (attempt < MAX_UPLOAD_RETRIES) {
+            const waitMs = (backoffMs[attempt - 1] || 8000) + Math.floor(Math.random() * 800);
             updateStatusDisplay(`🔄 雲端忙碌，自動重試 (${attempt}/${MAX_UPLOAD_RETRIES})...`);
-            await sleepMs(1500 * attempt);
+            await sleepMs(waitMs);
           }
         }
       }
@@ -2221,6 +3215,7 @@
             const res = await uploadSingleRecordWithRetry(rec);
             pendingUploadQueue.shift();
             await vaultDeleteRecord(rec.id);
+            await markLocalSavedMetaFlag(rec.id, { uploaded: true });
             totalSavedCount++;
 
             if (pendingUploadQueue.length === 0) {
@@ -2230,7 +3225,7 @@
             }
           } catch (err) {
             rec.inFlight = false;
-            // 保留在 IndexedDB 保險箱裡，退出本輪等待恢復網路或手動點補傳，絕不遺失！
+            // 保留在 IndexedDB 保險箱裡，退出本輪等待恢復網路或自動排程補傳，絕不遺失！
             pendingUploadQueue = [];
             updateStatusDisplay(`📦 暫無網路/忙碌，照片已安全存於手機待補傳`);
             break;
@@ -2285,7 +3280,7 @@
       alert(`已觸發下載 ${all.length} 張照片至手機下載資料夾！\n（雲端保險箱仍會保留這些照片，直到你之後連網補傳成功為止）`);
     }
 
-    async function queueUpload(rawJpegBase64, shotEpochMs) {
+    async function queueUpload(rawJpegBase64, shotEpochMs, saveToLocalAlbumFlag, thumbDataUrl) {
       const sel = getCurrentSelection();
       currentGroupShots++;
 
@@ -2297,19 +3292,24 @@
 
       updateShootingUI();
 
+      // 連拍縮圖列只用輕量 12KB 小縮圖並上限 30 張，連拍 300 張也不吃爆手機記憶體
       const thumbStrip = document.getElementById("thumbStrip");
       const hintEl = thumbStrip.querySelector(".thumb-empty-hint");
       if (hintEl) hintEl.remove();
 
       const thumb = document.createElement("img");
       thumb.className = "thumb-item";
-      thumb.src = watermarkedWithExifBase64;
+      thumb.src = thumbDataUrl || watermarkedWithExifBase64;
       thumbStrip.appendChild(thumb);
+      while (thumbStrip.children.length > MAX_LIVE_THUMBS) {
+        thumbStrip.removeChild(thumbStrip.firstChild);
+      }
       thumbStrip.scrollLeft = thumbStrip.scrollWidth;
       thumbStrip.scrollTop = thumbStrip.scrollHeight;
 
+      const recId = `${timeStr}_${Math.random().toString(36).slice(2, 7)}`;
       const rec = {
-        id: `${timeStr}_${Math.random().toString(36).slice(2, 7)}`,
+        id: recId,
         createdAt: Date.now(),
         base64Data: watermarkedWithExifBase64,
         category: sel.cat,
@@ -2319,39 +3319,90 @@
         inFlight: false
       };
 
-      // 先落盤存進手機 IndexedDB 保險箱，就算立刻斷網或關網頁也 100% 不掉圖！
+      // 1. 先落盤存進手機待上傳保險箱，就算立刻斷網或關網頁也 100% 不掉圖！
       await vaultPutRecord(rec);
+
+      // 2. 現場拍攝之照片同步以輕量「縮圖＋二進位原圖分離」留底供事後保存回相簿（相簿上傳者本機已有原圖故不重複佔用）
+      if (saveToLocalAlbumFlag) {
+        const mmdd = timeStr.slice(4, 8) || getTodayMmdd();
+        const folderName = buildTopicFolderName(mmdd, sel.cat, sel.loc, sel.item);
+        const jpegBlob = dataUrlToJpegBlob(watermarkedWithExifBase64);
+        const metaRec = {
+          id: recId,
+          createdAt: rec.createdAt,
+          mmdd: mmdd,
+          folderName: folderName,
+          groupKey: `${mmdd}｜${folderName}`,
+          fileName: `${timeStr}.jpg`,
+          customTimeStr: timeStr,
+          thumbDataUrl: thumbDataUrl || "",
+          savedToPhone: false,
+          uploaded: false
+        };
+        savePhotoToLocalAlbum(metaRec, jpegBlob);
+      }
+
       pendingUploadQueue.push(rec);
       processUploadQueue();
     }
 
-    function handleGalleryFiles(files) {
-      if (!files || files.length === 0) return;
-      const fileList = Array.from(files);
-      document.getElementById("galleryInput").value = "";
-
-      fileList.forEach(file => {
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = function(e) {
-          const dataUrl = e.target.result;
-          const origEpochMs = extractOriginalEpochFromDataUrl(dataUrl, file.lastModified);
-          const shotEpochMs = allocateUniqueEpochMs(origEpochMs);
-
-          const img = new Image();
-          img.onload = function() {
-            const rawJpegBase64 = captureAndOrientPhoto(img, img.width, img.height, true, shotEpochMs);
-            queueUpload(rawJpegBase64, shotEpochMs);
-          };
-          img.src = dataUrl;
-        };
+        reader.onload = e => resolve(e.target.result);
+        reader.onerror = () => reject(new Error("讀取相簿圖片失敗"));
         reader.readAsDataURL(file);
       });
     }
 
-    // ================= [初始化與網路恢復自動補傳] =================
+    function loadImageElement(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("圖片解碼失敗"));
+        img.src = src;
+      });
+    }
+
+    // 改為逐張序列化處理相簿多選照片，避免一次選 20～30 張爆掉手機 Safari 記憶體
+    async function handleGalleryFiles(files) {
+      if (!files || files.length === 0) return;
+      const fileList = Array.from(files);
+      document.getElementById("galleryInput").value = "";
+
+      for (let i = 0; i < fileList.length; i++) {
+        const file = fileList[i];
+        try {
+          updateStatusDisplay(`🖼️ 正在處理相簿照片 (${i + 1}/${fileList.length})...`);
+          const dataUrl = await readFileAsDataUrl(file);
+          const origEpochMs = extractOriginalEpochFromDataUrl(dataUrl, file.lastModified);
+          const shotEpochMs = allocateUniqueEpochMs(origEpochMs);
+          const img = await loadImageElement(dataUrl);
+          const rawJpegBase64 = captureAndOrientPhoto(img, img.width, img.height, true, shotEpochMs);
+          const thumbDataUrl = createThumbnailFromCanvas(document.getElementById("watermarkCanvas"));
+          await queueUpload(rawJpegBase64, shotEpochMs, false, thumbDataUrl);
+        } catch (e) {}
+      }
+    }
+
+    // ================= [初始化、背景自動補傳心跳與網路恢復機制] =================
+    function triggerSilentAutoRetry() {
+      if (isProcessingQueue || navigator.onLine === false) return;
+      vaultGetAllRecords().then(list => {
+        if (list.length > 0) retryAllPendingNow();
+      });
+    }
+
     window.addEventListener("online", function() {
-      syncConfigFromCloud();
-      retryAllPendingNow();
+      syncConfigFromCloud(true);
+      triggerSilentAutoRetry();
+    });
+
+    document.addEventListener("visibilitychange", function() {
+      if (document.visibilityState === "visible") {
+        triggerSilentAutoRetry();
+        refreshSavedPhotosHomeBtn();
+      }
     });
 
     window.onload = function() {
@@ -2366,16 +3417,18 @@
 
       renderLocationOptions(getCachedList("wb_cp_locs_cache", DEFAULT_LOCATIONS), localStorage.getItem("wb_cp_last_loc"));
       renderCategoryOptions(getCachedList("wb_cp_cats_cache", DEFAULT_CATEGORIES), localStorage.getItem("wb_cp_last_cat"));
-      syncConfigFromCloud();
+      syncConfigFromCloud(true);
       updatePoseBadgeUI();
+      pruneSavedPhotosIfNeeded(0).then(() => refreshSavedPhotosHomeBtn());
+
       // 若上次斷網仍有留存於手機保險箱的照片，開啟網頁自動補傳
       refreshVaultBanner().then(() => {
-        if (navigator.onLine !== false) {
-          vaultGetAllRecords().then(list => {
-            if (list.length > 0) retryAllPendingNow();
-          });
-        }
+        triggerSilentAutoRetry();
       });
+
+      // 每 30 秒靜默巡檢一次：防範地下室走出死角時 iOS 未觸發 online 事件
+      if (autoRetryTimer) clearInterval(autoRetryTimer);
+      autoRetryTimer = setInterval(triggerSilentAutoRetry, 30000);
     };
   </script>
 </body>
