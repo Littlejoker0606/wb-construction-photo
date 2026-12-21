@@ -1099,7 +1099,7 @@
       <div id="savedTopTitle" class="saved-top-title">💾 保存照片到手機</div>
     </div>
     <div class="saved-panel-body">
-      <div class="saved-guide-banner">
+      <div id="savedGuideBanner" class="saved-guide-banner">
         👇 點下方綠色按鈕，跳出畫面後按「<b>儲存影像</b>」就會存進手機相簿
       </div>
       <div id="savedGroupList"></div>
@@ -2781,11 +2781,35 @@
       }
     }
 
+    function isIOSDevice() {
+      const ua = navigator.userAgent || "";
+      if (/iPhone|iPad|iPod/i.test(ua)) return true;
+      if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
+      return false;
+    }
+
+    function isLineInAppBrowser() {
+      return /\bLine\//i.test(navigator.userAgent || "");
+    }
+
+    function updateSavedGuideBanner() {
+      const banner = document.getElementById("savedGuideBanner");
+      if (!banner) return;
+      if (isIOSDevice()) {
+        banner.innerHTML = '👇 點下方綠色按鈕，跳出畫面後按「<b>儲存影像</b>」就會存進 iPhone 相簿';
+      } else if (isLineInAppBrowser()) {
+        banner.innerHTML = '⚠️ 目前在 LINE 內建瀏覽器，請改用<b>三星瀏覽器</b>或 <b>Chrome</b> 開啟網址，才能直接存進手機相簿';
+      } else {
+        banner.innerHTML = '👇 點下方綠色按鈕，照片會<b>直接下載存進手機相簿</b>（媒體瀏覽器 → 下載項目；首次多張請按「<b>允許</b>」）';
+      }
+    }
+
     async function openSavedPhotosPage() {
       await pruneSavedPhotosIfNeeded(0);
       cachedSavedMetaList = await savedGetAllMeta();
       document.getElementById("pageHome").style.display = "none";
       document.getElementById("pageSavedPhotos").style.display = "block";
+      updateSavedGuideBanner();
       window.scrollTo(0, 0);
       renderSavedPhotosList();
     }
@@ -3017,10 +3041,15 @@
           return;
         }
 
-        // 優先呼叫手機原生系統選單（iPhone 點「儲存 N 張影像」即可直接存進照片 App）
+        // 雙系統自動分流：
+        // 1) iPhone / iPad (iOS)：呼叫蘋果原生分享選單 → 點「儲存 N 張影像」免帳號直接進照片 App
+        // 2) Android（三星瀏覽器／Chrome 等）與電腦：跳過系統分享選單（Android 分享選單無本機相簿鈕），
+        //    改以原生檔案下載直接存入 Download 資料夾，系統會自動掃描顯示於三星媒體瀏覽器（相簿）
         let handledByShare = false;
         let userCancelled = false;
-        if (navigator.share && typeof navigator.canShare === "function") {
+        const useIosShareSheet = isIOSDevice();
+
+        if (useIosShareSheet && navigator.share && typeof navigator.canShare === "function") {
           try {
             if (navigator.canShare({ files: files })) {
               handledByShare = true;
@@ -3042,7 +3071,7 @@
           return;
         }
 
-        // 若裝置不支援多檔原生分享（如舊版 Android 或電腦瀏覽器），自動改以批次下載保存
+        // Android（含三星瀏覽器）／電腦／或不支援原生分享之裝置：直接觸發原圖下載進手機本機相簿（免登入任何帳號）
         if (!handledByShare) {
           for (let i = 0; i < files.length; i++) {
             const f = files[i];
@@ -3051,15 +3080,28 @@
               const a = document.createElement("a");
               a.href = objUrl;
               a.download = f.name || `photo_${i + 1}.jpg`;
+              a.rel = "noopener";
+              a.style.display = "none";
               document.body.appendChild(a);
               a.click();
               document.body.removeChild(a);
-              await sleepMs(380);
+              if (i < files.length - 1) {
+                await sleepMs(450);
+              }
             } finally {
-              setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+              // 保留 30 秒再釋放 Blob URL，確保三星瀏覽器下載管理員完整讀完批次大檔
+              setTimeout(() => URL.revokeObjectURL(objUrl), 30000);
             }
           }
-          alert(`已觸發保存 ${files.length} 張照片至手機下載資料夾！`);
+          if (files.length > 1) {
+            alert(
+              `✅ 已將 ${files.length} 張照片下載到手機！\n\n` +
+              `📂 請打開手機「媒體瀏覽器（相簿）」→「下載項目」查看。\n` +
+              `（若是第一次多張下載跳出「允許下載多個檔案」，點「允許」後再按一次綠色按鈕即可全部存齊）`
+            );
+          } else {
+            alert(`✅ 已將 1 張照片下載到手機！\n\n📂 請打開手機「媒體瀏覽器（相簿）」→「下載項目」查看。`);
+          }
         }
 
         for (let i = 0; i < readyIds.length; i++) {
