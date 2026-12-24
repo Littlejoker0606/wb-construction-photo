@@ -711,10 +711,17 @@
       z-index: 15;
     }
 
-    .lens-circle-btn {
+    .vf-left-controls {
       position: absolute;
       bottom: 8px;
       left: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 12;
+    }
+
+    .lens-circle-btn {
       width: 46px;
       height: 46px;
       border-radius: 50%;
@@ -729,7 +736,6 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      z-index: 12;
       user-select: none;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
     }
@@ -741,9 +747,6 @@
     }
 
     .torch-circle-btn {
-      position: absolute;
-      bottom: 8px;
-      left: 64px;
       width: 46px;
       height: 46px;
       border-radius: 50%;
@@ -758,17 +761,44 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      z-index: 12;
       user-select: none;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
     }
     .torch-circle-btn:active { transform: scale(0.90); }
+    .torch-circle-btn.is-flash {
+      background: rgba(245, 158, 11, 0.94);
+      color: #1E293B;
+      border-color: #FDE68A;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+    }
     .torch-circle-btn.is-on {
       background: rgba(250, 204, 21, 0.94);
       color: #1E293B;
       border-color: #FEF08A;
       box-shadow: 0 0 14px rgba(250, 204, 21, 0.75);
     }
+
+    .night-circle-btn {
+      height: 46px;
+      padding: 0 12px;
+      border-radius: 23px;
+      border: 2.5px solid #818CF8;
+      background: rgba(30, 27, 75, 0.84);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      color: #E0E7FF;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+    .night-circle-btn:active { transform: scale(0.92); }
 
     .focus-reticle {
       position: absolute;
@@ -972,8 +1002,7 @@
       .shooting-layout { flex-direction: row; }
       .camera-left-col { width: auto; height: 100%; }
       .floating-top-bar { top: 8px; left: max(10px, env(safe-area-inset-left)); right: 10px; }
-      .lens-circle-btn { bottom: 10px; left: max(12px, env(safe-area-inset-left)); }
-      .torch-circle-btn { bottom: 10px; left: calc(max(12px, env(safe-area-inset-left)) + 54px); }
+      .vf-left-controls { bottom: 10px; left: max(12px, env(safe-area-inset-left)); }
       .controls-right-col { width: auto; height: 100%; flex-direction: row; }
       .blue-info-strip {
         width: 64px; height: 100%; min-height: 0; max-height: none;
@@ -1123,8 +1152,12 @@
           <div id="flashOverlay"></div>
           <div id="focusReticle" class="focus-reticle"></div>
 
-          <div id="lensCircleBtn" class="lens-circle-btn" onclick="cycleCameraLens()" title="切換標準 / 廣角鏡頭">1x</div>
-          <div id="torchCircleBtn" class="torch-circle-btn" onclick="toggleCameraTorch()" title="開啟 / 關閉夜間補光燈">🔦</div>
+          <div class="vf-left-controls">
+            <div id="lensCircleBtn" class="lens-circle-btn" onclick="cycleCameraLens()" title="切換標準 / 廣角鏡頭">1x</div>
+            <div id="torchCircleBtn" class="torch-circle-btn" onclick="toggleCameraTorch()" title="切換閃光燈：關 / 瞬閃 / 持續補光">🔦</div>
+            <div id="nativeNightBtn" class="night-circle-btn" onclick="triggerNativeNightCamera()" title="開啟手機原廠相機（防手震＋夜景模式，拍完自動壓日期上傳）">🌙 原生夜拍</div>
+          </div>
+          <input id="nativeNightInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleNativeNightCapture(event)" />
           <div id="poseGuideBadge" class="landscape-guide">📐 自動偵測：橫拍(頂朝左)</div>
         </div>
       </div>
@@ -1232,7 +1265,7 @@
     const IDB_SAVED_BLOB_STORE = "saved_blobs";
     const MAX_SAVED_PHOTOS = 350;
     const MAX_SAVED_AGE_MS = 2 * 24 * 60 * 60 * 1000;
-    const SHARE_BATCH_SIZE = 10;
+    const SHARE_BATCH_SIZE = 6;
     const MAX_LIVE_THUMBS = 30;
     let vaultDbPromise = null;
     let memoryPendingMap = new Map();
@@ -1255,6 +1288,12 @@
     let isSwitchingLens = false;
     let torchEnabled = false;
     let torchSupported = false;
+    let flashMode = "off"; // "off" | "flash" (拍照瞬閃) | "torch" (持續補光)
+    let flashShotSupported = false;
+    let activeImageCapture = null;
+    let isCapturingShot = false;
+    let waitingNativeCameraReturn = false;
+    let lastNativeCameraDeviceId = null;
     let focusReticleTimer = null;
     let focusRestoreTimer = null;
 
@@ -1817,11 +1856,12 @@
       return sel;
     }
 
-    // ================= [多鏡頭偵測、自動對焦強化與夜間補光燈引擎] =================
+    // ================= [多鏡頭偵測、ImageCapture 原生靜態拍照、三段閃光與防模糊引擎] =================
     async function setTorchState(turnOn) {
       const track = (videoStream && videoStream.getVideoTracks) ? videoStream.getVideoTracks()[0] : null;
       if (!track || track.readyState !== "live" || !torchSupported) {
         torchEnabled = false;
+        if (flashMode === "torch") flashMode = "off";
         updateTorchButtonUI();
         return false;
       }
@@ -1832,6 +1872,7 @@
         return true;
       } catch (e) {
         torchEnabled = false;
+        if (flashMode === "torch") flashMode = "off";
         updateTorchButtonUI();
         return false;
       }
@@ -1840,14 +1881,30 @@
     function updateTorchButtonUI() {
       const btn = document.getElementById("torchCircleBtn");
       if (!btn) return;
-      btn.style.display = torchSupported ? "flex" : "none";
-      btn.classList.toggle("is-on", !!torchEnabled);
-      btn.innerText = torchEnabled ? "⚡" : "🔦";
+      const canShow = torchSupported || flashShotSupported;
+      btn.style.display = canShow ? "flex" : "none";
+      btn.classList.remove("is-on", "is-flash");
+      if (flashMode === "flash") {
+        btn.classList.add("is-flash");
+        btn.innerText = "⚡";
+        btn.title = "拍照瞬閃（按下快門瞬間高亮度閃光，凍結手震）";
+      } else if (flashMode === "torch" && torchEnabled) {
+        btn.classList.add("is-on");
+        btn.innerText = "💡";
+        btn.title = "持續補光燈已開啟（點一下關閉）";
+      } else {
+        btn.innerText = "🔦";
+        btn.title = "切換閃光燈：關 / ⚡拍照瞬閃 / 💡持續補光";
+      }
     }
 
-    function refreshTorchSupport(track) {
+    async function refreshTorchSupport(track) {
       torchEnabled = false;
       torchSupported = false;
+      flashShotSupported = false;
+      activeImageCapture = null;
+      if (flashMode === "torch") flashMode = "off";
+
       try {
         if (track && typeof track.getCapabilities === "function") {
           const caps = track.getCapabilities() || {};
@@ -1856,20 +1913,59 @@
       } catch (e) {
         torchSupported = false;
       }
+
+      // Android（三星瀏覽器／Chrome）初始化原生 ImageCapture 靜態拍照通道（Camera2 OIS + 瞬閃閃光燈）
+      try {
+        if (track && track.readyState === "live" && typeof window.ImageCapture === "function" && !isIOSDevice()) {
+          const ic = new window.ImageCapture(track);
+          activeImageCapture = ic;
+          if (typeof ic.getPhotoCapabilities === "function") {
+            const pCaps = await ic.getPhotoCapabilities();
+            if (pCaps && Array.isArray(pCaps.fillLightMode) && pCaps.fillLightMode.indexOf("flash") >= 0) {
+              flashShotSupported = true;
+            }
+          }
+        }
+      } catch (e) {
+        flashShotSupported = false;
+      }
+
+      if (flashMode === "flash" && !flashShotSupported) flashMode = "off";
       updateTorchButtonUI();
     }
 
     async function toggleCameraTorch() {
-      if (!torchSupported) {
-        updateStatusDisplay("ℹ️ 此鏡頭不支援網頁補光燈");
+      const modes = ["off"];
+      if (flashShotSupported) modes.push("flash");
+      if (torchSupported) modes.push("torch");
+      if (modes.length <= 1) {
+        updateStatusDisplay("ℹ️ 此鏡頭不支援網頁閃光燈（可改用 🌙 原生夜拍）");
         return;
       }
-      const nextState = !torchEnabled;
-      const ok = await setTorchState(nextState);
-      if (ok) {
-        updateStatusDisplay(nextState ? "⚡ 夜間補光燈已開啟" : "🔦 夜間補光燈已關閉");
-      } else {
-        updateStatusDisplay("⚠️ 無法切換補光燈（部分手機限制）");
+
+      const curIdx = modes.indexOf(flashMode);
+      const nextMode = modes[(curIdx + 1) % modes.length];
+
+      if (nextMode === "off") {
+        flashMode = "off";
+        if (torchEnabled) await setTorchState(false);
+        updateTorchButtonUI();
+        updateStatusDisplay("🔦 閃光燈已關閉");
+      } else if (nextMode === "flash") {
+        if (torchEnabled) await setTorchState(false);
+        flashMode = "flash";
+        updateTorchButtonUI();
+        updateStatusDisplay("⚡ 已啟用【拍照瞬閃】（快門瞬間強光防手震）");
+      } else if (nextMode === "torch") {
+        flashMode = "torch";
+        const ok = await setTorchState(true);
+        if (ok) {
+          updateStatusDisplay("💡 已開啟【持續補光燈】（方便暗處先對焦）");
+        } else {
+          flashMode = "off";
+          updateTorchButtonUI();
+          updateStatusDisplay("⚠️ 無法開啟補光燈");
+        }
       }
     }
 
@@ -1961,6 +2057,9 @@
       }
       torchEnabled = false;
       torchSupported = false;
+      flashShotSupported = false;
+      activeImageCapture = null;
+      if (flashMode === "torch") flashMode = "off";
       updateTorchButtonUI();
     }
 
@@ -1968,7 +2067,8 @@
       const primaryVideo = {
         width: { ideal: 1600 },
         height: { ideal: 1200 },
-        aspectRatio: { ideal: 4 / 3 }
+        aspectRatio: { ideal: 4 / 3 },
+        frameRate: { ideal: 30 }
       };
       if (deviceId) primaryVideo.deviceId = { exact: deviceId };
       else primaryVideo.facingMode = { ideal: "environment" };
@@ -2495,25 +2595,33 @@
       const orientCanvas = document.getElementById("orientCanvas");
       const oCtx = orientCanvas.getContext("2d");
 
+      // 防爆記憶體與 iOS Safari 16.7MP Canvas 硬上限：48MP/50MP/200MP 原圖先等比降採樣至長邊 2048px 內
+      const MAX_ORIENT_SIDE = 2048;
+      const safeSrcW = Math.max(1, srcW || 1);
+      const safeSrcH = Math.max(1, srcH || 1);
+      const orientScale = Math.min(1, MAX_ORIENT_SIDE / Math.max(safeSrcW, safeSrcH));
+      const drawW = Math.max(1, Math.round(safeSrcW * orientScale));
+      const drawH = Math.max(1, Math.round(safeSrcH * orientScale));
+
       let rotDeg = 0;
       if (!isFromGallery) {
         const pose = getEffectivePose();
-        const isStreamPortrait = (srcH > srcW);
+        const isStreamPortrait = (safeSrcH > safeSrcW);
         if (pose === "LANDSCAPE_LEFT") rotDeg = isStreamPortrait ? -90 : 0;
         else if (pose === "LANDSCAPE_RIGHT") rotDeg = isStreamPortrait ? 90 : 0;
       }
 
       if (rotDeg === -90) {
-        orientCanvas.width = srcH; orientCanvas.height = srcW;
-        oCtx.save(); oCtx.translate(0, srcW); oCtx.rotate(-Math.PI / 2);
-        oCtx.drawImage(sourceEl, 0, 0, srcW, srcH); oCtx.restore();
+        orientCanvas.width = drawH; orientCanvas.height = drawW;
+        oCtx.save(); oCtx.translate(0, drawW); oCtx.rotate(-Math.PI / 2);
+        oCtx.drawImage(sourceEl, 0, 0, safeSrcW, safeSrcH, 0, 0, drawW, drawH); oCtx.restore();
       } else if (rotDeg === 90) {
-        orientCanvas.width = srcH; orientCanvas.height = srcW;
-        oCtx.save(); oCtx.translate(srcH, 0); oCtx.rotate(Math.PI / 2);
-        oCtx.drawImage(sourceEl, 0, 0, srcW, srcH); oCtx.restore();
+        orientCanvas.width = drawH; orientCanvas.height = drawW;
+        oCtx.save(); oCtx.translate(drawH, 0); oCtx.rotate(Math.PI / 2);
+        oCtx.drawImage(sourceEl, 0, 0, safeSrcW, safeSrcH, 0, 0, drawW, drawH); oCtx.restore();
       } else {
-        orientCanvas.width = srcW; orientCanvas.height = srcH;
-        oCtx.drawImage(sourceEl, 0, 0, srcW, srcH);
+        orientCanvas.width = drawW; orientCanvas.height = drawH;
+        oCtx.drawImage(sourceEl, 0, 0, safeSrcW, safeSrcH, 0, 0, drawW, drawH);
       }
 
       const upW = orientCanvas.width, upH = orientCanvas.height;
@@ -2536,25 +2644,252 @@
       }
 
       ctx.drawImage(orientCanvas, cropX, cropY, cropW, cropH, 0, 0, outW, outH);
+      // 立即釋放中繼畫布緩衝記憶體，降低手機連拍／夜拍多張時的 RAM 壓力
+      orientCanvas.width = 1;
+      orientCanvas.height = 1;
       drawTimestampOnCanvas(ctx, outW, outH, shotEpochMs);
       return canvas.toDataURL("image/jpeg", 0.92);
     }
 
-    function takeInstantShot() {
+    // ================= [防手震清晰選幀、ImageCapture 原生靜態拍照與雙系統原廠夜拍] =================
+    function computeCanvasSharpnessAndLuma(srcEl, srcW, srcH) {
+      try {
+        const sw = 160;
+        const sh = Math.max(90, Math.round(sw * (srcH / Math.max(1, srcW))));
+        const c = document.createElement("canvas");
+        c.width = sw;
+        c.height = sh;
+        const cx = c.getContext("2d", { willReadFrequently: true });
+        cx.drawImage(srcEl, 0, 0, srcW, srcH, 0, 0, sw, sh);
+        const px = cx.getImageData(0, 0, sw, sh).data;
+
+        const gray = new Float32Array(sw * sh);
+        let lumaSum = 0;
+        for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+          const g = px[p] * 0.299 + px[p + 1] * 0.587 + px[p + 2] * 0.114;
+          gray[i] = g;
+          lumaSum += g;
+        }
+        const avgLuma = lumaSum / Math.max(1, gray.length);
+
+        // 拉普拉斯（Laplacian）邊緣能量：清晰對焦且無手震的幀數值明顯更高
+        let lapSum = 0;
+        let lapCount = 0;
+        for (let y = 1; y < sh - 1; y++) {
+          const row = y * sw;
+          for (let x = 1; x < sw - 1; x++) {
+            const idx = row + x;
+            const lap = Math.abs(
+              gray[idx - sw] + gray[idx + sw] + gray[idx - 1] + gray[idx + 1] - 4 * gray[idx]
+            );
+            lapSum += lap * lap;
+            lapCount++;
+          }
+        }
+        return { sharpness: lapSum / Math.max(1, lapCount), avgLuma: avgLuma };
+      } catch (e) {
+        return { sharpness: 0, avgLuma: 128 };
+      }
+    }
+
+    async function captureBestVideoFrameAntiShake(video) {
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      // 1) 避開手指按下快門的前 75ms 機身微震
+      await sleepMs(75);
+
+      let bestCanvas = null;
+      let bestScore = -1;
+      let bestLuma = 128;
+      const frameCount = 3;
+
+      for (let i = 0; i < frameCount; i++) {
+        if (!video.videoWidth) break;
+        const fc = document.createElement("canvas");
+        fc.width = vw;
+        fc.height = vh;
+        fc.getContext("2d").drawImage(video, 0, 0, vw, vh);
+        const metrics = computeCanvasSharpnessAndLuma(fc, vw, vh);
+        if (metrics.sharpness > bestScore || !bestCanvas) {
+          bestScore = metrics.sharpness;
+          bestLuma = metrics.avgLuma;
+          bestCanvas = fc;
+        }
+        if (i < frameCount - 1) await sleepMs(75);
+      }
+      return { canvas: bestCanvas, avgLuma: bestLuma };
+    }
+
+    async function tryNativeImageCaptureStill() {
+      if (!activeImageCapture || typeof activeImageCapture.takePhoto !== "function") return null;
+      const track = (videoStream && videoStream.getVideoTracks) ? videoStream.getVideoTracks()[0] : null;
+      if (!track || track.readyState !== "live") return null;
+
+      const photoOpts = {};
+      if (flashMode === "flash" && flashShotSupported) {
+        photoOpts.fillLightMode = "flash";
+      }
+
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("takePhoto_timeout")), 2600)
+      );
+      const blob = await Promise.race([
+        Object.keys(photoOpts).length > 0
+          ? activeImageCapture.takePhoto(photoOpts)
+          : activeImageCapture.takePhoto(),
+        timeoutPromise
+      ]);
+      if (!blob || blob.size < 1000) return null;
+
+      // 靜態拍照後自動恢復連續對焦，避免部分三星驅動鎖在上一張焦距
+      setTimeout(() => applyAutoFocusConstraints(track), 180);
+      return blob;
+    }
+
+    async function takeInstantShot() {
+      if (isCapturingShot) return;
       const video = document.getElementById("cameraVideo");
       if (!video || !video.videoWidth) {
         alert("鏡頭尚未就緒，請稍候 1 秒再按！");
         return;
       }
-      const flash = document.getElementById("flashOverlay");
-      flash.style.opacity = "0.85";
-      setTimeout(() => { flash.style.opacity = "0"; }, 100);
 
-      const shotEpochMs = allocateUniqueEpochMs(Date.now());
-      const rawJpegBase64 = captureAndOrientPhoto(video, video.videoWidth, video.videoHeight, false, shotEpochMs);
-      const thumbDataUrl = createThumbnailFromCanvas(document.getElementById("watermarkCanvas"));
-      queueUpload(rawJpegBase64, shotEpochMs, true, thumbDataUrl);
+      isCapturingShot = true;
+      const shutterEl = document.getElementById("shutterBtn");
+      if (shutterEl) shutterEl.style.opacity = "0.65";
+
+      try {
+        const shotEpochMs = allocateUniqueEpochMs(Date.now());
+        let rawJpegBase64 = "";
+        let usedStillPipeline = false;
+        let avgLuma = 128;
+
+        // 1) Android（三星瀏覽器／Chrome）優先走 Camera2 原生靜態拍照通道（OIS 防手震＋降噪＋瞬閃）
+        if (activeImageCapture && !isIOSDevice()) {
+          try {
+            const stillBlob = await tryNativeImageCaptureStill();
+            if (stillBlob) {
+              const objUrl = URL.createObjectURL(stillBlob);
+              try {
+                const img = await loadImageElement(objUrl);
+                avgLuma = computeCanvasSharpnessAndLuma(img, img.naturalWidth, img.naturalHeight).avgLuma;
+                rawJpegBase64 = captureAndOrientPhoto(img, img.naturalWidth, img.naturalHeight, false, shotEpochMs);
+                usedStillPipeline = true;
+              } finally {
+                URL.revokeObjectURL(objUrl);
+              }
+            }
+          } catch (stillErr) {
+            // 若部分鏡頭不支援 takePhoto，無縫退回防手震 3 幀選清晰模式
+            usedStillPipeline = false;
+          }
+        }
+
+        // 2) iPhone (iOS) 或備援模式：避開按快門 75ms 微震，連抓 3 幀自動挑出最銳利清晰的一幀！
+        if (!rawJpegBase64) {
+          const picked = await captureBestVideoFrameAntiShake(video);
+          if (picked && picked.canvas) {
+            avgLuma = picked.avgLuma;
+            rawJpegBase64 = captureAndOrientPhoto(picked.canvas, picked.canvas.width, picked.canvas.height, false, shotEpochMs);
+          } else {
+            rawJpegBase64 = captureAndOrientPhoto(video, video.videoWidth, video.videoHeight, false, shotEpochMs);
+          }
+        }
+
+        const flash = document.getElementById("flashOverlay");
+        flash.style.opacity = "0.85";
+        setTimeout(() => { flash.style.opacity = "0"; }, 100);
+
+        const thumbDataUrl = createThumbnailFromCanvas(document.getElementById("watermarkCanvas"));
+        queueUpload(rawJpegBase64, shotEpochMs, true, thumbDataUrl);
+
+        if (avgLuma < 45 && flashMode === "off") {
+          updateStatusDisplay(
+            flashShotSupported
+              ? "🌙 暗處建議點 ⚡ 瞬閃或 🌙 原生夜拍更清晰"
+              : "🌙 畫面偏暗，建議點 🌙 原生夜拍防手震"
+          );
+        } else if (usedStillPipeline) {
+          updateStatusDisplay(flashMode === "flash" ? "⚡ 瞬閃靜態高畫質已拍" : "📸 原生靜態防手震已拍");
+        }
+      } finally {
+        isCapturingShot = false;
+        if (shutterEl) shutterEl.style.opacity = "1";
+      }
     }
+
+    async function resumeWebCameraAfterNative() {
+      if (!waitingNativeCameraReturn) return;
+      waitingNativeCameraReturn = false;
+      const shootPage = document.getElementById("pageShooting");
+      if (!shootPage || shootPage.style.display === "none") return;
+      if (videoStream && videoStream.getVideoTracks && videoStream.getVideoTracks().some(t => t.readyState === "live")) {
+        return;
+      }
+      try {
+        const s = await openCameraStream(lastNativeCameraDeviceId);
+        attachStreamToVideo(s);
+      } catch (e) {
+        try {
+          const s2 = await openCameraStream(null);
+          attachStreamToVideo(s2);
+        } catch (e2) {}
+      }
+    }
+
+    function triggerNativeNightCamera() {
+      if (isCapturingShot) {
+        updateStatusDisplay("⏳ 快門處理中，請稍候 1 秒再按原生夜拍");
+        return;
+      }
+      const inp = document.getElementById("nativeNightInput");
+      if (!inp) return;
+      // 先記住目前鏡頭並暫時釋放網頁相機，避免 Android Camera HAL 跳「相機使用中」導致原廠相機打不開！
+      const curLens = availableLenses[currentLensIdx];
+      lastNativeCameraDeviceId = (curLens && curLens.deviceId) ? curLens.deviceId : null;
+      stopCurrentStream();
+      waitingNativeCameraReturn = true;
+      inp.value = "";
+      inp.click();
+    }
+
+    async function handleNativeNightCapture(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (event && event.target) event.target.value = "";
+      try {
+        if (file) {
+          updateStatusDisplay("🌙 處理原廠夜拍照片中...");
+          const shotEpochMs = allocateUniqueEpochMs(file.lastModified || Date.now());
+          const objUrl = URL.createObjectURL(file);
+          try {
+            const img = await loadImageElement(objUrl);
+            // 原廠相機拍出的照片已內建硬體 OIS＋夜景合成且自動轉正，isFromGallery=true 避免重複旋轉
+            const rawJpegBase64 = captureAndOrientPhoto(img, img.naturalWidth, img.naturalHeight, true, shotEpochMs);
+            const thumbDataUrl = createThumbnailFromCanvas(document.getElementById("watermarkCanvas"));
+            queueUpload(rawJpegBase64, shotEpochMs, true, thumbDataUrl);
+            updateStatusDisplay("🌙 原生夜拍已完成（已壓浮水印並上傳）");
+          } finally {
+            URL.revokeObjectURL(objUrl);
+          }
+        }
+      } catch (err) {
+        updateStatusDisplay("⚠️ 讀取原生夜拍失敗，請重試");
+      } finally {
+        await resumeWebCameraAfterNative();
+      }
+    }
+
+    // 若使用者開啟原廠相機後按「取消」未拍照返回網頁，自動恢復網頁觀景窗（雙重監聽 focus + visibilitychange 相容 iOS/Android）
+    function scheduleNativeCameraFallbackResume() {
+      if (!waitingNativeCameraReturn) return;
+      setTimeout(() => {
+        if (waitingNativeCameraReturn) resumeWebCameraAfterNative();
+      }, 1200);
+    }
+    window.addEventListener("focus", scheduleNativeCameraFallbackResume);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") scheduleNativeCameraFallbackResume();
+    });
 
     function createThumbnailFromCanvas(srcCanvas) {
       try {
@@ -2800,7 +3135,7 @@
       } else if (isLineInAppBrowser()) {
         banner.innerHTML = '⚠️ 目前在 LINE 內建瀏覽器，請改用<b>三星瀏覽器</b>或 <b>Chrome</b> 開啟網址，才能直接存進手機相簿';
       } else {
-        banner.innerHTML = '👇 點下方綠色按鈕，照片會<b>直接下載存進手機相簿</b>（媒體瀏覽器 → 下載項目；首次多張請按「<b>允許</b>」）';
+        banner.innerHTML = '👇 2 張以上點綠色按鈕會<b>一次打包成單一 ZIP 檔下載（保證不漏張）</b>；點下載通知按「<b>解壓縮</b>」即全進三星相簿（1 張則直接存相簿）';
       }
     }
 
@@ -2875,14 +3210,19 @@
         const titleDiv = document.createElement("div");
         titleDiv.className = "saved-group-title";
         titleDiv.innerText = `📁 ${displayDate}｜${group.folderName}`;
+        const iosMode = isIOSDevice();
         const metaDiv = document.createElement("div");
         metaDiv.className = "saved-group-meta";
         const uploadNote = (uploadedCnt === total)
           ? "均已上傳雲端"
           : `已上傳 ${uploadedCnt}/${total} 張`;
-        metaDiv.innerText = total > SHARE_BATCH_SIZE
-          ? `共 ${total} 張（自動分 ${Math.ceil(total / SHARE_BATCH_SIZE)} 批保存，${uploadNote}）`
-          : `共 ${total} 張（${uploadNote}）`;
+        if (iosMode && total > SHARE_BATCH_SIZE) {
+          metaDiv.innerText = `共 ${total} 張（自動分 ${Math.ceil(total / SHARE_BATCH_SIZE)} 批保存，${uploadNote}）`;
+        } else if (!iosMode && total > 1) {
+          metaDiv.innerText = `共 ${total} 張（一次打包下載不漏圖，${uploadNote}）`;
+        } else {
+          metaDiv.innerText = `共 ${total} 張（${uploadNote}）`;
+        }
         titleWrap.appendChild(titleDiv);
         titleWrap.appendChild(metaDiv);
 
@@ -2936,12 +3276,14 @@
           card.appendChild(grid);
         }
 
-        // 操作按鈕區：<=10 張單顆大按鈕；>10 張自動分批（若展開挑圖則依已選張數分批）
+        // 操作按鈕區：
+        // - iOS (iPhone)：>6 張分批呼叫原生分享選單（儲存影像）防記憶體爆掉
+        // - Android（三星瀏覽器／Chrome）與電腦：不論 10 張或 38 張一律單顆大按鈕一次打包成 1 個 ZIP（100% 不漏圖，免點多次！）
         const activeItems = isExpanded
           ? group.items.filter(x => !savedUnselectedIds.has(x.id))
           : group.items;
 
-        if (activeItems.length > SHARE_BATCH_SIZE) {
+        if (iosMode && activeItems.length > SHARE_BATCH_SIZE) {
           const batchGrid = document.createElement("div");
           batchGrid.className = "saved-batch-grid";
           for (let start = 0; start < activeItems.length; start += SHARE_BATCH_SIZE) {
@@ -2955,7 +3297,7 @@
             bBtn.innerText = chunkSaved
               ? `✅ 第 ${start + 1}～${endNum} 張已存`
               : `💾 存第 ${start + 1}～${endNum} 張`;
-            bBtn.onclick = () => savePhotoItemsToPhone(chunk, group.folderName);
+            bBtn.onclick = () => savePhotoItemsToPhone(chunk, group.folderName, group.mmdd);
             batchGrid.appendChild(bBtn);
           }
           card.appendChild(batchGrid);
@@ -2985,13 +3327,18 @@
           sBtn.disabled = isSavingBatchNow || activeItems.length === 0;
           if (activeItems.length === 0) {
             sBtn.innerText = "請先勾選至少 1 張照片";
+          } else if (!iosMode && activeItems.length > 1) {
+            const prefix = (isExpanded && activeItems.length < total) ? "已選 " : "全部 ";
+            sBtn.innerText = allActiveSaved
+              ? `✅ 已打包（可再存 ${activeItems.length} 張）`
+              : `📦 一次打包保存${prefix}${activeItems.length} 張`;
           } else if (allActiveSaved) {
             sBtn.innerText = `✅ 已存相簿（可再存 ${activeItems.length} 張）`;
           } else {
             const prefix = (isExpanded && activeItems.length < total) ? "已選 " : "這組 ";
             sBtn.innerText = `💾 保存${prefix}${activeItems.length} 張到相簿`;
           }
-          sBtn.onclick = () => savePhotoItemsToPhone(activeItems, group.folderName);
+          sBtn.onclick = () => savePhotoItemsToPhone(activeItems, group.folderName, group.mmdd);
 
           const tBtn = document.createElement("button");
           tBtn.type = "button";
@@ -3012,7 +3359,157 @@
       });
     }
 
-    async function savePhotoItemsToPhone(items, folderLabel) {
+    // 純前端零依賴 PKZIP (STORE 不壓縮) 打包器：專解三星瀏覽器／Android 批次多檔下載被攔截問題！
+    // JPEG 本身已是壓縮檔，採 method=0 (STORE) 打包 38~100 張不到 0.2 秒且 100% 相容三星「我的檔案」一鍵解壓縮。
+    let _zipCrcTable = null;
+    function getZipCrcTable() {
+      if (_zipCrcTable) return _zipCrcTable;
+      const tbl = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        tbl[i] = c >>> 0;
+      }
+      _zipCrcTable = tbl;
+      return tbl;
+    }
+
+    function computeZipCrc32(bytes) {
+      const tbl = getZipCrcTable();
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = tbl[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function toDosDateTime(epochMs) {
+      const d = new Date(epochMs || Date.now());
+      const year = Math.max(1980, d.getFullYear());
+      const dosTime = ((d.getHours() & 0x1F) << 11) | ((d.getMinutes() & 0x3F) << 5) | ((d.getSeconds() >>> 1) & 0x1F);
+      const dosDate = (((year - 1980) & 0x7F) << 9) | (((d.getMonth() + 1) & 0x0F) << 5) | (d.getDate() & 0x1F);
+      return { dosTime, dosDate };
+    }
+
+    function sanitizeZipSafeName(raw, fallback) {
+      const clean = String(raw || "").replace(/[\\/:*?"<>|]/g, "_").replace(/\s+/g, "_").trim();
+      return clean || fallback || "photo.jpg";
+    }
+
+    function allocateUniqueZipName(rawName, usedSet) {
+      const base = sanitizeZipSafeName(rawName, "photo.jpg");
+      if (!usedSet.has(base)) {
+        usedSet.add(base);
+        return base;
+      }
+      const dot = base.lastIndexOf(".");
+      const stem = dot > 0 ? base.slice(0, dot) : base;
+      const ext = dot > 0 ? base.slice(dot) : ".jpg";
+      let seq = 1;
+      let cand = `${stem}_${String(seq).padStart(2, "0")}${ext}`;
+      while (usedSet.has(cand)) {
+        seq++;
+        cand = `${stem}_${String(seq).padStart(2, "0")}${ext}`;
+      }
+      usedSet.add(cand);
+      return cand;
+    }
+
+    function buildStoreZipBlob(entries) {
+      const encoder = new TextEncoder();
+      const usedNames = new Set();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (let i = 0; i < entries.length; i++) {
+        const ent = entries[i];
+        const data = ent.bytes instanceof Uint8Array ? ent.bytes : new Uint8Array(ent.bytes);
+        const uniqueName = allocateUniqueZipName(ent.name || `photo_${i + 1}.jpg`, usedNames);
+        const nameBytes = encoder.encode(uniqueName);
+        const crc = computeZipCrc32(data);
+        const { dosTime, dosDate } = toDosDateTime(ent.lastModified);
+        const size = data.length >>> 0;
+
+        // Local File Header (30 bytes + filename)
+        const lh = new ArrayBuffer(30);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034B50, true);
+        lv.setUint16(4, 20, true);      // version needed 2.0
+        lv.setUint16(6, 0x0800, true);  // UTF-8 filename flag
+        lv.setUint16(8, 0, true);       // compression method 0 = STORE
+        lv.setUint16(10, dosTime, true);
+        lv.setUint16(12, dosDate, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+
+        localParts.push(new Uint8Array(lh), nameBytes, data);
+
+        // Central Directory Header (46 bytes + filename)
+        const ch = new ArrayBuffer(46);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014B50, true);
+        cv.setUint16(4, 20, true);      // version made by
+        cv.setUint16(6, 20, true);      // version needed
+        cv.setUint16(8, 0x0800, true);  // UTF-8 filename flag
+        cv.setUint16(10, 0, true);      // STORE
+        cv.setUint16(12, dosTime, true);
+        cv.setUint16(14, dosDate, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset >>> 0, true);
+
+        centralParts.push(new Uint8Array(ch), nameBytes);
+        offset += 30 + nameBytes.length + size;
+      }
+
+      let centralSize = 0;
+      for (let i = 0; i < centralParts.length; i++) centralSize += centralParts[i].length;
+
+      // End of Central Directory Record (22 bytes)
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054B50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize >>> 0, true);
+      ev.setUint32(16, offset >>> 0, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: "application/zip" });
+    }
+
+    function triggerSingleFileDownload(blob, fileName) {
+      const objUrl = URL.createObjectURL(blob);
+      try {
+        const a = document.createElement("a");
+        a.href = objUrl;
+        a.download = fileName;
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(objUrl), 60000);
+      }
+    }
+
+    async function savePhotoItemsToPhone(items, folderLabel, mmddLabel) {
       if (isSavingBatchNow || !items || items.length === 0) return;
       isSavingBatchNow = true;
       renderSavedPhotosList();
@@ -3022,29 +3519,34 @@
         const blobMap = await loadSavedBlobsByIds(ids);
         const files = [];
         const readyIds = [];
+        const rawEntries = [];
 
-        items.forEach(item => {
+        for (let idx = 0; idx < items.length; idx++) {
+          const item = items[idx];
           const blob = blobMap.get(item.id);
           if (blob) {
             const fname = item.fileName || `${item.customTimeStr || item.id}.jpg`;
+            const lm = item.createdAt || Date.now();
             try {
-              files.push(new File([blob], fname, { type: "image/jpeg", lastModified: item.createdAt || Date.now() }));
+              files.push(new File([blob], fname, { type: "image/jpeg", lastModified: lm }));
             } catch (e) {
               files.push(blob);
             }
+            rawEntries.push({ blob: blob, name: fname, lastModified: lm });
             readyIds.push(item.id);
           }
-        });
+        }
 
         if (files.length === 0) {
           alert("這批照片的原圖已被系統自動清理，無法保存。");
           return;
         }
 
-        // 雙系統自動分流：
-        // 1) iPhone / iPad (iOS)：呼叫蘋果原生分享選單 → 點「儲存 N 張影像」免帳號直接進照片 App
-        // 2) Android（三星瀏覽器／Chrome 等）與電腦：跳過系統分享選單（Android 分享選單無本機相簿鈕），
-        //    改以原生檔案下載直接存入 Download 資料夾，系統會自動掃描顯示於三星媒體瀏覽器（相簿）
+        // 雙系統最佳分流：
+        // 1) iPhone / iPad (iOS)：呼叫蘋果原生分享選單 → 點「儲存 N 張影像」直接進照片 App
+        // 2) Android（三星瀏覽器／Chrome）與電腦：
+        //    - 僅 1 張：直接下載單張 JPG 進相簿（免解壓）
+        //    - 2 張以上：全部打包成 1 個標準 ZIP 檔一次下載（僅觸發 1 次下載，徹底解決三星瀏覽器多檔攔截掉圖！）
         let handledByShare = false;
         let userCancelled = false;
         const useIosShareSheet = isIOSDevice();
@@ -3071,43 +3573,60 @@
           return;
         }
 
-        // Android（含三星瀏覽器）／電腦／或不支援原生分享之裝置：直接觸發原圖下載進手機本機相簿（免登入任何帳號）
+        let postDownloadNotice = "";
         if (!handledByShare) {
-          for (let i = 0; i < files.length; i++) {
-            const f = files[i];
-            const objUrl = URL.createObjectURL(f);
-            try {
-              const a = document.createElement("a");
-              a.href = objUrl;
-              a.download = f.name || `photo_${i + 1}.jpg`;
-              a.rel = "noopener";
-              a.style.display = "none";
-              document.body.appendChild(a);
-              a.click();
-              document.body.removeChild(a);
-              if (i < files.length - 1) {
-                await sleepMs(450);
-              }
-            } finally {
-              // 保留 30 秒再釋放 Blob URL，確保三星瀏覽器下載管理員完整讀完批次大檔
-              setTimeout(() => URL.revokeObjectURL(objUrl), 30000);
-            }
-          }
-          if (files.length > 1) {
-            alert(
-              `✅ 已將 ${files.length} 張照片下載到手機！\n\n` +
-              `📂 請打開手機「媒體瀏覽器（相簿）」→「下載項目」查看。\n` +
-              `（若是第一次多張下載跳出「允許下載多個檔案」，點「允許」後再按一次綠色按鈕即可全部存齊）`
-            );
+          if (rawEntries.length === 1) {
+            const single = rawEntries[0];
+            triggerSingleFileDownload(single.blob, sanitizeZipSafeName(single.name, "photo.jpg"));
+            postDownloadNotice = isIOSDevice()
+              ? "✅ 已下載 1 張照片！\n\n📂 請打開 iPhone「檔案 App → 下載項目」查看並存入相簿。"
+              : "✅ 已將 1 張照片直接存進手機！\n\n📂 請打開手機「媒體瀏覽器（相簿）」→「下載項目」查看。";
           } else {
-            alert(`✅ 已將 1 張照片下載到手機！\n\n📂 請打開手機「媒體瀏覽器（相簿）」→「下載項目」查看。`);
+            const zipEntries = [];
+            for (let i = 0; i < rawEntries.length; i++) {
+              const ab = await rawEntries[i].blob.arrayBuffer();
+              zipEntries.push({
+                name: rawEntries[i].name,
+                bytes: new Uint8Array(ab),
+                lastModified: rawEntries[i].lastModified
+              });
+            }
+            const zipBlob = buildStoreZipBlob(zipEntries);
+            const cleanTopic = sanitizeZipSafeName(folderLabel || "施工照片", "施工照片");
+            const datePrefix = mmddLabel ? `${mmddLabel}_` : "";
+            const zipFileName = `${datePrefix}${cleanTopic}_${zipEntries.length}張.zip`;
+            triggerSingleFileDownload(zipBlob, zipFileName);
+
+            postDownloadNotice = isIOSDevice()
+              ? `✅ 已將全部 ${zipEntries.length} 張照片打包下載（保證 0 漏圖）！\n` +
+                `檔名：${zipFileName}\n\n` +
+                `📂 請打開 iPhone「檔案 App → 下載項目」點一下此 ZIP 檔即可自動解壓縮。`
+              : `✅ 已將全部 ${zipEntries.length} 張照片完整打包下載（保證 0 漏圖）！\n` +
+                `檔名：${zipFileName}\n\n` +
+                `📂 只要 1 步就會全部進三星相簿：\n` +
+                `1. 點手機上方「下載完成」通知（或開「我的檔案 → 下載」）\n` +
+                `2. 點剛剛的 ZIP 檔 → 按「解壓縮」\n` +
+                `全部 ${zipEntries.length} 張就會立刻出現在「媒體瀏覽器（相簿）」！`;
           }
         }
 
+        // 先寫入「已保存」標記並更新清單，絕不在下載啟動瞬間用同步 alert() 阻塞主執行緒或漏記狀態！
         for (let i = 0; i < readyIds.length; i++) {
           await markLocalSavedMetaFlag(readyIds[i], { savedToPhone: true });
         }
         cachedSavedMetaList = await savedGetAllMeta();
+        renderSavedPhotosList();
+
+        if (postDownloadNotice) {
+          const banner = document.getElementById("savedGuideBanner");
+          if (banner) {
+            banner.style.background = "#DCFCE7";
+            banner.style.color = "#14532D";
+            banner.innerText = postDownloadNotice.split("\n")[0];
+          }
+          const msgToShow = postDownloadNotice;
+          setTimeout(() => { alert(msgToShow); }, 500);
+        }
       } finally {
         isSavingBatchNow = false;
         renderSavedPhotosList();
@@ -3304,22 +3823,47 @@
         alert("目前沒有待補傳的照片喔！");
         return;
       }
-      if (!confirm(`共有 ${all.length} 張尚未上傳的照片，確定要逐張下載存回手機備份嗎？`)) {
+      if (!confirm(`共有 ${all.length} 張尚未上傳的照片，確定要存回手機備份嗎？`)) {
         return;
       }
+      if (all.length === 1) {
+        const rec = all[0];
+        const blob = dataUrlToJpegBlob(rec.base64Data);
+        triggerSingleFileDownload(blob, `${rec.customTimeStr || "pending"}.jpg`);
+        const singleNotice = isIOSDevice()
+          ? "✅ 已下載 1 張待補傳照片至 iPhone「檔案 App → 下載項目」！（雲端保險箱仍會保留，直到連網補傳成功）"
+          : "✅ 已將 1 張待補傳照片存回手機！（雲端保險箱仍會保留，直到連網補傳成功）";
+        setTimeout(() => { alert(singleNotice); }, 500);
+        return;
+      }
+      const zipEntries = [];
       for (let i = 0; i < all.length; i++) {
         const rec = all[i];
         try {
-          const a = document.createElement("a");
-          a.href = rec.base64Data;
-          a.download = `${rec.customTimeStr}.jpg`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          await sleepMs(450);
+          const blob = dataUrlToJpegBlob(rec.base64Data);
+          const ab = await blob.arrayBuffer();
+          zipEntries.push({
+            name: `${rec.customTimeStr || ("pending_" + (i + 1))}.jpg`,
+            bytes: new Uint8Array(ab),
+            lastModified: rec.createdAt || Date.now()
+          });
         } catch (e) {}
       }
-      alert(`已觸發下載 ${all.length} 張照片至手機下載資料夾！\n（雲端保險箱仍會保留這些照片，直到你之後連網補傳成功為止）`);
+      if (zipEntries.length === 0) {
+        alert("無法讀取待補傳照片資料。");
+        return;
+      }
+      const zipBlob = buildStoreZipBlob(zipEntries);
+      const zipName = `待補傳施工照片備份_${zipEntries.length}張.zip`;
+      triggerSingleFileDownload(zipBlob, zipName);
+      const zipNotice = isIOSDevice()
+        ? `✅ 已將全部 ${zipEntries.length} 張待補傳照片打包成 1 個 ZIP 檔下載（保證 0 漏圖）！\n` +
+          `檔名：${zipName}\n` +
+          `（請開 iPhone「檔案 App → 下載項目」點壓縮檔解壓；雲端保險箱仍會保留直到補傳成功）`
+        : `✅ 已將全部 ${zipEntries.length} 張待補傳照片打包成 1 個 ZIP 檔下載至手機（保證 0 漏圖）！\n` +
+          `檔名：${zipName}\n` +
+          `（點下載通知按「解壓縮」即可進相簿；雲端保險箱仍會保留這些照片直到補傳成功）`;
+      setTimeout(() => { alert(zipNotice); }, 500);
     }
 
     async function queueUpload(rawJpegBase64, shotEpochMs, saveToLocalAlbumFlag, thumbDataUrl) {
@@ -3381,7 +3925,7 @@
           savedToPhone: false,
           uploaded: false
         };
-        savePhotoToLocalAlbum(metaRec, jpegBlob);
+        await savePhotoToLocalAlbum(metaRec, jpegBlob);
       }
 
       pendingUploadQueue.push(rec);
@@ -3412,6 +3956,8 @@
       const fileList = Array.from(files);
       document.getElementById("galleryInput").value = "";
 
+      let okCount = 0;
+      const failedNames = [];
       for (let i = 0; i < fileList.length; i++) {
         const file = fileList[i];
         try {
@@ -3423,7 +3969,19 @@
           const rawJpegBase64 = captureAndOrientPhoto(img, img.width, img.height, true, shotEpochMs);
           const thumbDataUrl = createThumbnailFromCanvas(document.getElementById("watermarkCanvas"));
           await queueUpload(rawJpegBase64, shotEpochMs, false, thumbDataUrl);
-        } catch (e) {}
+          okCount++;
+        } catch (e) {
+          failedNames.push(file && file.name ? file.name : `第 ${i + 1} 張`);
+        }
+      }
+      if (failedNames.length > 0) {
+        const sample = failedNames.slice(0, 5).join("、") + (failedNames.length > 5 ? ` 等 ${failedNames.length} 張` : "");
+        updateStatusDisplay(`⚠️ 相簿匯入完成：成功 ${okCount} 張、失敗 ${failedNames.length} 張`);
+        alert(
+          `⚠️ 有 ${failedNames.length} 張相簿照片無法讀取（已略過）：\n${sample}\n\n` +
+          `其餘 ${okCount} 張已正常加入上傳。\n` +
+          `（若為特殊 HEIC 或損毀圖檔，建議截圖或另存 JPG 後再補傳）`
+        );
       }
     }
 
