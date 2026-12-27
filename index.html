@@ -1027,6 +1027,532 @@
         flex-direction: column-reverse; justify-content: space-between; align-items: center;
       }
       .side-action-wrap { width: 66px; }
+      .insp-top-bar { top: 8px; left: max(10px, env(safe-area-inset-left)); right: 10px; }
+      .insp-drawer-sheet {
+        max-width: 480px;
+        margin: 0 auto;
+        border-radius: 22px 22px 0 0;
+        max-height: 90dvh;
+      }
+    }
+
+    /* ================= 【v3 極簡大取景窗・多單元查驗連拍模式樣式】 ================= */
+    .home-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background-color: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid #B5D5EE;
+      border-radius: 16px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+    .home-mode-tab {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #46657D;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .home-mode-tab.active {
+      background-color: #145374;
+      color: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(20, 83, 116, 0.28);
+    }
+
+    .insp-resume-card {
+      display: none;
+      background-color: #ECFDF5;
+      background-size: cover;
+      border: 2px solid #10B981;
+      border-radius: 18px;
+      padding: 12px 13px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.18);
+    }
+    .insp-resume-card.show { display: block; }
+    .insp-resume-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .insp-resume-title {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #065F46;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .insp-resume-clear {
+      border: none;
+      background: rgba(255, 255, 255, 0.85);
+      color: #64748B;
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .insp-resume-meta {
+      font-size: 13px;
+      font-weight: 800;
+      color: #047857;
+      margin-bottom: 9px;
+      line-height: 1.4;
+    }
+    .insp-resume-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-resume-self {
+      border: 1.5px solid #D97706;
+      border-radius: 13px;
+      padding: 10px 8px;
+      background-color: #FDE68A;
+      color: #78350F;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-resume-inspect {
+      border: none;
+      border-radius: 13px;
+      padding: 10px 8px;
+      background-color: #0284C7;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.28);
+    }
+    .btn-resume-self:active, .btn-resume-inspect:active { transform: scale(0.97); }
+
+    .insp-tpl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .insp-tpl-btn {
+      border: 2px solid #D3E4F2;
+      border-radius: 14px;
+      padding: 10px 10px;
+      background-color: #F8FBFE;
+      text-align: left;
+      cursor: pointer;
+    }
+    .insp-tpl-btn.active {
+      border-color: #145374;
+      background-color: #E0F2FE;
+      box-shadow: 0 0 0 2px rgba(20, 83, 116, 0.16);
+    }
+    .insp-tpl-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: #0F2940;
+    }
+    .insp-tpl-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #527189;
+      margin-top: 2px;
+    }
+
+    .insp-unit-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .insp-unit-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background-color: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      color: #78350F;
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .insp-unit-chip-del {
+      border: none;
+      background: transparent;
+      color: #B45309;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .insp-mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #D3E4F2;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #46657D;
+    }
+    .insp-mode-switch {
+      display: inline-flex;
+      background: #E2EEF7;
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .insp-mode-opt {
+      border: none;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: transparent;
+      color: #475569;
+      cursor: pointer;
+    }
+    .insp-mode-opt.active {
+      background: #145374;
+      color: #FFFFFF;
+    }
+
+    /* 取景窗頂部唯一單行懸浮膠囊（浮於取景畫面上，0 壓縮取景視野！） */
+    .insp-top-bar {
+      position: absolute;
+      top: max(8px, env(safe-area-inset-top));
+      left: 10px;
+      right: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      z-index: 16;
+    }
+    .insp-top-bar.show { display: flex; }
+    .insp-phase-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      border: 1.5px solid #FEF08A;
+      background: rgba(251, 191, 36, 0.94);
+      color: #1E293B;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+    .insp-phase-pill.is-inspect {
+      background: rgba(2, 132, 199, 0.94);
+      border-color: #BAE6FD;
+      color: #FFFFFF;
+    }
+    .insp-phase-pill:active { transform: scale(0.94); }
+
+    .insp-target-pill {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.38);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+    .insp-target-pill-txt {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .insp-prog-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #FDE047;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+    .insp-prog-pill.is-complete {
+      background: rgba(16, 185, 129, 0.94);
+      border-color: #A7F3D0;
+      color: #FFFFFF;
+    }
+
+    .insp-concrete-pill {
+      position: absolute;
+      bottom: 42px;
+      right: 10px;
+      display: none;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid #FECDD3;
+      background: rgba(225, 29, 72, 0.92);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 900;
+      z-index: 15;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    }
+    .insp-concrete-pill.show { display: inline-flex; align-items: center; gap: 4px; }
+
+    /* 單手滑出半透明快選抽屜（平常完全隱藏，點完自動收合！） */
+    .insp-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      z-index: 980;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .insp-drawer-backdrop.show { display: flex; }
+    .insp-drawer-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 82dvh;
+      overflow-y: auto;
+      background-color: #FFFFFF;
+      background-size: cover;
+      border-radius: 24px 24px 0 0;
+      padding: 16px 15px calc(18px + env(safe-area-inset-bottom)) 15px;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35);
+      color: #0F172A;
+    }
+    .insp-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .insp-drawer-title {
+      font-size: 15.5px;
+      font-weight: 900;
+      color: #0F2940;
+    }
+    .insp-drawer-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .insp-drawer-mini-btn {
+      border: 1.5px solid #CBD5E1;
+      background: #F1F5F9;
+      color: #334155;
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .insp-drawer-phase-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .insp-drawer-phase-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 8px;
+      font-size: 14px;
+      font-weight: 900;
+      background: transparent;
+      color: #64748B;
+      cursor: pointer;
+    }
+    .insp-drawer-phase-btn.active-self {
+      background: #FBBF24;
+      color: #1E293B;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.35);
+    }
+    .insp-drawer-phase-btn.active-inspect {
+      background: #0284C7;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+    }
+    .insp-drawer-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0 7px 0;
+      font-size: 13px;
+      font-weight: 900;
+      color: #475569;
+    }
+    .insp-drawer-add-link {
+      border: none;
+      background: transparent;
+      color: #0284C7;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .insp-drawer-units {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .insp-drawer-unit-btn {
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 8px 12px;
+      background: #F8FAFC;
+      color: #1E293B;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .insp-drawer-unit-btn.active-self {
+      border-color: #D97706;
+      background: #FDE68A;
+      color: #78350F;
+    }
+    .insp-drawer-unit-btn.active-inspect {
+      border-color: #0284C7;
+      background: #0284C7;
+      color: #FFFFFF;
+    }
+    .insp-drawer-inline-add {
+      display: none;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .insp-drawer-inline-add.show { display: flex; }
+    .insp-drawer-inline-add input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 11px;
+      border: 2px solid #7DD3FC;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .insp-drawer-items {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .insp-drawer-item-btn {
+      border: 2px solid #CBD5E1;
+      border-radius: 13px;
+      padding: 11px 11px;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .insp-drawer-item-btn.is-done {
+      border-color: #34D399;
+      background: #ECFDF5;
+      color: #065F46;
+    }
+    .insp-drawer-item-btn.active-self {
+      border-color: #D97706;
+      background: #FBBF24;
+      color: #1E293B;
+    }
+    .insp-drawer-item-btn.active-inspect {
+      border-color: #0369A1;
+      background: #0284C7;
+      color: #FFFFFF;
+    }
+    .insp-drawer-concrete {
+      display: none;
+      background: #FFF1F2;
+      border: 1.5px solid #FDA4AF;
+      border-radius: 14px;
+      padding: 10px 11px;
+      margin-bottom: 10px;
+    }
+    .insp-drawer-concrete.show { display: block; }
+    .insp-concrete-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .insp-concrete-chip {
+      border: 1.5px solid #FDA4AF;
+      border-radius: 10px;
+      padding: 6px 10px;
+      background: #FFFFFF;
+      color: #881337;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .insp-concrete-chip.active {
+      background: #E11D48;
+      border-color: #BE123C;
+      color: #FFFFFF;
+    }
+    .insp-concrete-done-btn {
+      width: 100%;
+      margin-top: 9px;
+      border: none;
+      border-radius: 11px;
+      padding: 9px;
+      background: #E11D48;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .insp-drawer-footer-path {
+      font-size: 12px;
+      font-weight: 800;
+      color: #64748B;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 7px 10px;
+      word-break: break-all;
     }
   </style>
 </head>
@@ -1040,6 +1566,27 @@
     </div>
     <h1 class="app-title">旺邦營造 · 施工照片系統</h1>
 
+    <!-- 📌 今日進行中查驗任務（退回首頁或重開瀏覽器皆自動接續，不影響一般拍照） -->
+    <div id="inspResumeCard" class="insp-resume-card">
+      <div class="insp-resume-head">
+        <div id="inspResumeTitle" class="insp-resume-title">📌 進行中查驗任務</div>
+        <button id="btnInspResumeClear" type="button" class="insp-resume-clear" onclick="clearInspectionSession()">結案清除</button>
+      </div>
+      <div id="inspResumeMeta" class="insp-resume-meta">🟡 自檢 0/5 ｜ 🔵 查驗 0/5</div>
+      <div class="insp-resume-btns">
+        <button id="btnResumeSelf" type="button" class="btn-resume-self" onclick="resumeInspectionSession('自檢')">▶ 續拍自檢</button>
+        <button id="btnResumeInspect" type="button" class="btn-resume-inspect" onclick="resumeInspectionSession('查驗')">▶ 接手查驗</button>
+      </div>
+    </div>
+
+    <!-- 雙模式分頁切換：保留原有一般拍照 ＋ 新增極簡多單元查驗連拍 -->
+    <div id="homeModeTabs" class="home-mode-tabs">
+      <button id="tabNormalMode" type="button" class="home-mode-tab active" onclick="switchHomeMode('normal')">📷 一般單項拍照</button>
+      <button id="tabInspMode" type="button" class="home-mode-tab" onclick="switchHomeMode('inspection')">📋 查驗／自檢連拍</button>
+    </div>
+
+    <!-- ===== 【A】原有一般單項拍照區塊（100% 保留零更動） ===== -->
+    <div id="normalHomeSection">
     <!-- 步驟 1：照片分類 -->
     <div id="cardStepCat" class="step-card">
       <div class="step-header">
@@ -1104,6 +1651,52 @@
     <!-- 超大顆主按鈕 -->
     <div id="btnStartShoot" class="btn-shoot-huge" onclick="startGroupShooting()">📷 開始現場拍照</div>
     <div id="btnGalleryHome" class="btn-gallery-big" onclick="triggerHomeGallery()">🖼️ 從手機相簿選照片上傳</div>
+    </div>
+
+    <!-- ===== 【B】新增：極簡多單元查驗／自檢連拍設定區塊 ===== -->
+    <div id="inspectionHomeSection" style="display:none;">
+      <div id="cardInspSetup" class="step-card">
+        <div class="step-header">
+          <div class="step-title-wrap">
+            <span class="step-num">1</span>
+            <span class="step-label">選擇工種（自檢／查驗共用）</span>
+          </div>
+          <span class="req-tag optional">進相機 1 秒切換</span>
+        </div>
+        <div id="inspTplGrid" class="insp-tpl-grid"></div>
+
+        <div class="step-header" style="margin-top:8px;">
+          <div class="step-title-wrap">
+            <span class="step-num">2</span>
+            <span class="step-label">施工地點與單元（可多加一起查）</span>
+          </div>
+          <span id="inspUnitCountTag" class="req-tag required">1 個單元</span>
+        </div>
+        <select id="inspLocSelect" class="big-select" style="margin-bottom:9px;" onchange="onInspLocChange()"></select>
+        <div id="inspHomeUnits" class="insp-unit-chips"></div>
+        <div class="custom-add-row">
+          <input id="inspNewUnitInput" class="big-input" type="text" placeholder="輸入單元如 FA07、A14、B36" onkeydown="onInspHomeUnitKeydown(event)">
+          <button id="btnInspAddUnit" type="button" class="btn-add-confirm" onclick="addInspUnitFromHome()">＋加入</button>
+        </div>
+
+        <div class="insp-mode-row">
+          <span>🗂️ NAS 歸檔：</span>
+          <div class="insp-mode-switch">
+            <button id="btnInspModeMerged" type="button" class="insp-mode-opt active" onclick="setInspFolderMode('merged')">同單元合夾</button>
+            <button id="btnInspModeSplit" type="button" class="insp-mode-opt" onclick="setInspFolderMode('split')">每細項分夾</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="inspPreviewBox" class="folder-preview-box">
+        <div class="folder-preview-title">📁 目前目標資料夾預覽（進相機可隨時秒切）：</div>
+        <div id="inspFolderPreviewText" class="folder-preview-path">載入中...</div>
+      </div>
+
+      <div id="btnInspStartShoot" class="btn-shoot-huge" onclick="startInspectionShooting()">📷 開始查驗連拍（滿版大取景窗）</div>
+      <div id="btnInspGallery" class="btn-gallery-big" onclick="triggerInspGallery()">🖼️ 從相簿補傳至目前查驗單元</div>
+    </div>
+
     <div id="btnSavedPhotosHome" class="btn-saved-home" onclick="openSavedPhotosPage()">
       💾 保存照片到手機相簿 <span id="savedHomeBadge" class="saved-home-badge">近2天 0張</span>
     </div>
@@ -1143,9 +1736,20 @@
     <div class="shooting-layout">
       <div class="camera-left-col">
         <div id="cameraContainer">
-          <div class="floating-top-bar">
+          <!-- 一般模式頂部浮動資訊列 -->
+          <div id="normalTopBar" class="floating-top-bar">
             <div id="shootingTopicTitle" class="floating-topic-pill">🏗️ 施工照片</div>
             <div id="shotCounterText" class="floating-shot-pill">📸 已拍 0 張</div>
+          </div>
+
+          <!-- 查驗模式頂部【唯一 1 條】半透明懸浮膠囊（0 壓縮 80% 大取景窗！） -->
+          <div id="inspTopBar" class="insp-top-bar">
+            <button id="inspTopPhasePill" type="button" class="insp-phase-pill" onclick="toggleInspPhaseDirect()">🟡 自檢 ⇄</button>
+            <button id="inspTopTargetPill" type="button" class="insp-target-pill" onclick="openInspDrawer()">
+              <span id="inspTopTargetText" class="insp-target-pill-txt">FA07・超音波 (0)</span>
+              <span>▾</span>
+            </button>
+            <button id="inspTopProgressPill" type="button" class="insp-prog-pill" onclick="openInspDrawer()">0/5</button>
           </div>
 
           <video id="cameraVideo" autoplay playsinline muted onclick="handleViewfinderTap(event)"></video>
@@ -1157,6 +1761,7 @@
             <div id="torchCircleBtn" class="torch-circle-btn" onclick="toggleCameraTorch()" title="切換閃光燈：關 / 瞬閃 / 持續補光">🔦</div>
             <div id="nativeNightBtn" class="night-circle-btn" onclick="triggerNativeNightCamera()" title="開啟手機原廠相機（防手震＋夜景模式，拍完自動壓日期上傳）">🌙 原生夜拍</div>
           </div>
+          <button id="inspConcreteQuickPill" type="button" class="insp-concrete-pill" onclick="openInspDrawer()">🪣 280・第1組 ▾</button>
           <input id="nativeNightInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleNativeNightCapture(event)" />
           <div id="poseGuideBadge" class="landscape-guide">📐 自動偵測：橫拍(頂朝左)</div>
         </div>
@@ -1171,7 +1776,7 @@
         </div>
 
         <div id="bottomControlBar" class="bottom-control-bar">
-          <div class="side-action-wrap" onclick="finishGroupAndReturn()" title="返回修改項目">
+          <div class="side-action-wrap" onclick="finishGroupAndReturn()" title="返回修改項目（查驗進度自動保存）">
             <div id="btnFinishGroup" class="btn-back-square">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2E6F3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="3" width="18" height="18" rx="4" ry="4" stroke-opacity="0.35"></rect>
@@ -1179,7 +1784,7 @@
                 <path d="M11.5 8.5L8 12l3.5 3.5"></path>
               </svg>
             </div>
-            <span class="side-action-label">返回改項目</span>
+            <span id="backBtnLabel" class="side-action-label">返回改項目</span>
           </div>
 
           <div id="shutterBtn" class="shutter-outer-ring" onclick="takeInstantShot()" title="按下快門連拍">
@@ -1188,18 +1793,61 @@
             </div>
           </div>
 
-          <div class="side-action-wrap" onclick="cyclePhotoPoseMode()" title="切換照片方向模式">
+          <div id="rightActionWrap" class="side-action-wrap" onclick="handleRightCameraAction()" title="切換照片方向或查驗項目">
             <div id="btnRotateSquare" class="btn-rotate-square">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24526E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <svg id="rotateBtnSvg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24526E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="4" y="6" width="16" height="12" rx="2.5"></rect>
                 <path d="M9 12h6"></path>
                 <path d="M13 9.5L15.5 12 13 14.5"></path>
               </svg>
+              <span id="inspDrawerBtnIcon" style="display:none;font-size:21px;line-height:1;">📋</span>
             </div>
             <span id="poseModeLabel" class="side-action-label">自動方向</span>
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- 單手滑出半透明快選抽屜（查驗模式專用：平常完全隱藏，點選細項後自動收起回滿版取景窗） -->
+  <div id="inspDrawerBackdrop" class="insp-drawer-backdrop" onclick="onInspDrawerBackdropClick(event)">
+    <div id="inspDrawerSheet" class="insp-drawer-sheet">
+      <div class="insp-drawer-head">
+        <div class="insp-drawer-title">📋 點一下秒切（選完自動收起）</div>
+        <div class="insp-drawer-head-right">
+          <button id="inspDrawerPoseBtn" type="button" class="insp-drawer-mini-btn" onclick="cyclePhotoPoseMode()">📐 自動方向</button>
+          <button type="button" class="insp-drawer-mini-btn" onclick="closeInspDrawer()">關閉 ✕</button>
+        </div>
+      </div>
+
+      <div class="insp-drawer-phase-row">
+        <button id="inspDrawerPhaseSelf" type="button" class="insp-drawer-phase-btn" onclick="setInspPhaseFromDrawer('自檢')">🟡 工地自檢</button>
+        <button id="inspDrawerPhaseInspect" type="button" class="insp-drawer-phase-btn" onclick="setInspPhaseFromDrawer('查驗')">🔵 監造查驗</button>
+      </div>
+
+      <div class="insp-drawer-sec-head">
+        <span>施工單元</span>
+        <button type="button" class="insp-drawer-add-link" onclick="toggleInspDrawerAddUnit()">＋現場加一組單元</button>
+      </div>
+      <div id="inspDrawerUnits" class="insp-drawer-units"></div>
+      <div id="inspDrawerAddRow" class="insp-drawer-inline-add">
+        <input id="inspDrawerUnitInput" type="text" placeholder="輸入單元如 A14、B36..." onkeydown="onInspDrawerUnitKeydown(event)">
+        <button type="button" class="btn-add-confirm" style="padding:0 12px;font-size:13.5px;" onclick="confirmInspDrawerAddUnit()">加入</button>
+      </div>
+
+      <div class="insp-drawer-sec-head">
+        <span id="inspDrawerItemHeading">查驗項目（點完自動回取景窗）</span>
+      </div>
+      <div id="inspDrawerItems" class="insp-drawer-items"></div>
+
+      <div id="inspDrawerConcreteBox" class="insp-drawer-concrete">
+        <div style="font-size:13px;font-weight:900;color:#881337;">🪣 混凝土取樣配比與組別（免打字點選）</div>
+        <div id="inspDrawerMixRow" class="insp-concrete-row"></div>
+        <div id="inspDrawerBatchRow" class="insp-concrete-row"></div>
+        <button type="button" class="insp-concrete-done-btn" onclick="closeInspDrawer()">✓ 選好了，回取景窗開拍</button>
+      </div>
+
+      <div id="inspDrawerFolderPath" class="insp-drawer-footer-path">📁 目標資料夾</div>
     </div>
   </div>
 
@@ -1354,6 +2002,700 @@
       document.getElementById("btnFinishGroup").style.backgroundImage = makeGradientPng("#EBF7EC", "#D8F0DA");
       document.getElementById("btnRotateSquare").style.backgroundImage = makeGradientPng("#EBF4FA", "#DAECF7");
       document.getElementById("statusBox").style.backgroundImage = makeGradientPng("#E3F5E8", "#E3F5E8");
+      // 查驗連拍模式卡片與抽屜防深色反色保護
+      const setBg = (id, c1, c2) => {
+        const el = document.getElementById(id);
+        if (el) el.style.backgroundImage = makeGradientPng(c1, c2 || c1);
+      };
+      setBg("inspResumeCard", "#ECFDF5", "#DCFCE7");
+      setBg("cardInspSetup", "#FFFFFF", "#FFFFFF");
+      setBg("inspLocSelect", "#F7FBFF", "#F7FBFF");
+      setBg("inspNewUnitInput", "#F7FBFF", "#F7FBFF");
+      setBg("btnInspAddUnit", "#145374", "#145374");
+      setBg("inspPreviewBox", "#FFFBEA", "#FFFBEA");
+      setBg("btnInspStartShoot", "#F59E0B", "#EA580C");
+      setBg("btnInspGallery", "#FFFFFF", "#FFFFFF");
+      setBg("inspDrawerSheet", "#FFFFFF", "#FFFFFF");
+    }
+
+    // ================= [v3 多單元查驗／自檢連拍狀態引擎與自動接續持久化] =================
+    const INSP_STORAGE_KEY = "wb_cp_insp_state_v1";
+    const INSP_TEMPLATES = {
+      dwall: {
+        id: "dwall", icon: "🧱", name: "連續壁", defaultLoc: "進紓流抽水站",
+        items: [
+          { key: "超音波", label: "超音波", isConcrete: false },
+          { key: "穩定液", label: "穩定液", isConcrete: false },
+          { key: "深度", label: "深度", isConcrete: false },
+          { key: "水平垂直度", label: "水平垂直度", isConcrete: false },
+          { key: "混凝土取樣", label: "混凝土取樣", isConcrete: true }
+        ]
+      },
+      kpile: {
+        id: "kpile", icon: "🔩", name: "中間樁", defaultLoc: "生物處理池",
+        items: [
+          { key: "施工檢核", label: "施工檢核", isConcrete: false },
+          { key: "混凝土取樣", label: "混凝土取樣", isConcrete: true }
+        ]
+      },
+      apile: {
+        id: "apile", icon: "🪵", name: "抗浮樁", defaultLoc: "生物處理池",
+        items: [
+          { key: "施工檢核", label: "施工檢核", isConcrete: false },
+          { key: "鋼筋籠", label: "鋼筋籠", isConcrete: false },
+          { key: "混凝土取樣", label: "混凝土取樣", isConcrete: true }
+        ]
+      },
+      buttress: {
+        id: "buttress", icon: "📐", name: "扶壁", defaultLoc: "進紓流抽水站",
+        items: [
+          { key: "超音波", label: "超音波", isConcrete: false },
+          { key: "穩定液", label: "穩定液", isConcrete: false },
+          { key: "深度", label: "深度", isConcrete: false },
+          { key: "水平垂直度", label: "水平垂直度", isConcrete: false },
+          { key: "混凝土取樣", label: "混凝土取樣", isConcrete: true }
+        ]
+      }
+    };
+    const INSP_CONCRETE_MIXES = ["280", "CLSM", "280W", "70"];
+    const INSP_CONCRETE_BATCHES = ["第1組", "第2組", "第3組", "第4組", "第5組", "第6組"];
+
+    let activeHomeMode = "normal";   // "normal" | "inspection"
+    let activeShootMode = "normal";  // "normal" | "inspection"
+
+    function createDefaultInspState() {
+      return {
+        dateMmdd: getTodayMmdd(),
+        templateId: "dwall",
+        location: "進紓流抽水站",
+        units: [],
+        phase: "自檢", // "自檢" | "查驗"
+        activeUnitIdx: 0,
+        activeItemIdx: 0,
+        concreteMix: "280",
+        concreteBatch: "第1組",
+        folderMode: "merged", // "merged" (同單元合夾) | "split" (每細項分夾)
+        counts: {},
+        totalShots: 0,
+        hasActiveSession: false
+      };
+    }
+
+    let inspState = createDefaultInspState();
+
+    function loadInspState() {
+      try {
+        const raw = localStorage.getItem(INSP_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && INSP_TEMPLATES[parsed.templateId]) {
+            inspState = Object.assign(createDefaultInspState(), parsed);
+            if (!Array.isArray(inspState.units)) inspState.units = [];
+            if (!inspState.counts || typeof inspState.counts !== "object") inspState.counts = {};
+            if (inspState.activeUnitIdx >= inspState.units.length) inspState.activeUnitIdx = 0;
+            const tpl = getInspTemplate();
+            if (inspState.activeItemIdx >= tpl.items.length) inspState.activeItemIdx = 0;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveInspState() {
+      try {
+        localStorage.setItem(INSP_STORAGE_KEY, JSON.stringify(inspState));
+      } catch (e) {}
+    }
+
+    function getInspTemplate() {
+      return INSP_TEMPLATES[inspState.templateId] || INSP_TEMPLATES.dwall;
+    }
+
+    function getInspActiveUnit() {
+      return inspState.units[inspState.activeUnitIdx] || inspState.units[0] || "";
+    }
+
+    function getInspActiveItem() {
+      const tpl = getInspTemplate();
+      return tpl.items[inspState.activeItemIdx] || tpl.items[0];
+    }
+
+    function inspCountKey(unit, phase, itemKey) {
+      return `${unit}|${phase}|${itemKey}`;
+    }
+
+    function getInspItemCount(unit, phase, itemKey) {
+      return Number((inspState.counts && inspState.counts[inspCountKey(unit, phase, itemKey)]) || 0);
+    }
+
+    function getInspPhaseDoneCount(unit, phase) {
+      const tpl = getInspTemplate();
+      let done = 0;
+      for (let i = 0; i < tpl.items.length; i++) {
+        if (getInspItemCount(unit, phase, tpl.items[i].key) > 0) done++;
+      }
+      return done;
+    }
+
+    function buildInspItemContent() {
+      const tpl = getInspTemplate();
+      const unit = sanitizeFolderSegment(getInspActiveUnit()) || "未填單元";
+      const it = getInspActiveItem();
+      const unitSeg = `${unit}${tpl.name}`;
+      if (it.isConcrete) {
+        return `${unitSeg}-混凝土取樣(${inspState.concreteMix}-${inspState.concreteBatch})`;
+      }
+      if (inspState.folderMode === "split") {
+        return `${unitSeg}-${it.key}`;
+      }
+      return unitSeg;
+    }
+
+    function buildInspSelection() {
+      const unit = getInspActiveUnit();
+      const it = getInspActiveItem();
+      return {
+        cat: inspState.phase === "查驗" ? "查驗" : "自檢",
+        loc: inspState.location || "全區",
+        item: buildInspItemContent(),
+        isCustomCat: false,
+        isCustomLoc: false,
+        inspMeta: {
+          unit: unit,
+          phase: inspState.phase,
+          itemKey: it.key,
+          isConcrete: !!it.isConcrete,
+          concreteMix: inspState.concreteMix,
+          concreteBatch: inspState.concreteBatch
+        }
+      };
+    }
+
+    function switchHomeMode(mode) {
+      activeHomeMode = (mode === "inspection") ? "inspection" : "normal";
+      try { localStorage.setItem("wb_cp_home_tab", activeHomeMode); } catch (e) {}
+      const normalSec = document.getElementById("normalHomeSection");
+      const inspSec = document.getElementById("inspectionHomeSection");
+      const tabNorm = document.getElementById("tabNormalMode");
+      const tabInsp = document.getElementById("tabInspMode");
+      if (normalSec) normalSec.style.display = (activeHomeMode === "normal") ? "block" : "none";
+      if (inspSec) inspSec.style.display = (activeHomeMode === "inspection") ? "block" : "none";
+      if (tabNorm) tabNorm.classList.toggle("active", activeHomeMode === "normal");
+      if (tabInsp) tabInsp.classList.toggle("active", activeHomeMode === "inspection");
+      if (activeHomeMode === "inspection") {
+        renderInspHomeUI();
+      } else {
+        updateFolderPreview();
+      }
+    }
+
+    function syncInspLocationOptions(cleanLocList) {
+      const sel = document.getElementById("inspLocSelect");
+      if (!sel) return;
+      sel.innerHTML = "";
+      const list = Array.isArray(cleanLocList) && cleanLocList.length > 0 ? cleanLocList : DEFAULT_LOCATIONS;
+      list.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = `📍 地點：${v}`;
+        sel.appendChild(opt);
+      });
+      if (list.indexOf(inspState.location) >= 0) {
+        sel.value = inspState.location;
+      } else if (list.length > 0) {
+        inspState.location = list[0];
+        sel.value = list[0];
+      }
+    }
+
+    function selectInspTemplate(tplId) {
+      if (!INSP_TEMPLATES[tplId]) return;
+      inspState.templateId = tplId;
+      const tpl = getInspTemplate();
+      const sel = document.getElementById("inspLocSelect");
+      if (sel && Array.from(sel.options).some(o => o.value === tpl.defaultLoc)) {
+        inspState.location = tpl.defaultLoc;
+        sel.value = tpl.defaultLoc;
+      }
+      if (inspState.activeItemIdx >= tpl.items.length) inspState.activeItemIdx = 0;
+      saveInspState();
+      renderInspHomeUI();
+    }
+
+    function onInspLocChange() {
+      const sel = document.getElementById("inspLocSelect");
+      if (sel) inspState.location = sel.value;
+      saveInspState();
+      renderInspHomeUI();
+    }
+
+    function addInspUnitFromHome() {
+      const inp = document.getElementById("inspNewUnitInput");
+      if (!inp) return;
+      const tokens = String(inp.value || "").split(/[,，、\s]+/).map(x => sanitizeFolderSegment(x).toUpperCase()).filter(Boolean);
+      if (tokens.length === 0) {
+        inp.focus();
+        return;
+      }
+      tokens.forEach(clean => {
+        if (inspState.units.indexOf(clean) === -1) {
+          inspState.units.push(clean);
+        }
+      });
+      inspState.activeUnitIdx = inspState.units.indexOf(tokens[tokens.length - 1]);
+      inp.value = "";
+      saveInspState();
+      renderInspHomeUI();
+    }
+
+    function removeInspUnitFromHome(idx) {
+      if (idx < 0 || idx >= inspState.units.length) return;
+      inspState.units.splice(idx, 1);
+      if (inspState.activeUnitIdx >= inspState.units.length) inspState.activeUnitIdx = 0;
+      saveInspState();
+      renderInspHomeUI();
+    }
+
+    function setInspFolderMode(mode) {
+      inspState.folderMode = (mode === "split") ? "split" : "merged";
+      saveInspState();
+      renderInspHomeUI();
+      if (activeShootMode === "inspection") renderInspCameraUI();
+    }
+
+    function renderInspResumeCard() {
+      const card = document.getElementById("inspResumeCard");
+      if (!card) return;
+      if (!inspState.hasActiveSession || inspState.units.length === 0) {
+        card.classList.remove("show");
+        return;
+      }
+      card.classList.add("show");
+      const tpl = getInspTemplate();
+      const today = getTodayMmdd();
+      const dayTag = (inspState.dateMmdd && inspState.dateMmdd !== today)
+        ? `（${inspState.dateMmdd.slice(0, 2)}/${inspState.dateMmdd.slice(2, 4)}未結案）`
+        : "";
+      document.getElementById("inspResumeTitle").textContent =
+        `📌 進行中${dayTag}：${inspState.units.join("、")}（${tpl.name}）`;
+
+      const maxTotal = inspState.units.length * tpl.items.length;
+      let selfDoneSum = 0;
+      let inspDoneSum = 0;
+      inspState.units.forEach(u => {
+        selfDoneSum += getInspPhaseDoneCount(u, "自檢");
+        inspDoneSum += getInspPhaseDoneCount(u, "查驗");
+      });
+      document.getElementById("inspResumeMeta").textContent =
+        `🟡 自檢 ${selfDoneSum}/${maxTotal}　｜　🔵 查驗 ${inspDoneSum}/${maxTotal}（累計 ${inspState.totalShots || 0} 張）`;
+    }
+
+    function renderInspHomeUI() {
+      renderInspResumeCard();
+      const tpl = getInspTemplate();
+
+      const grid = document.getElementById("inspTplGrid");
+      if (grid) {
+        grid.innerHTML = "";
+        Object.keys(INSP_TEMPLATES).forEach(tid => {
+          const t = INSP_TEMPLATES[tid];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "insp-tpl-btn" + (t.id === inspState.templateId ? " active" : "");
+          btn.onclick = () => selectInspTemplate(t.id);
+
+          const nm = document.createElement("div");
+          nm.className = "insp-tpl-name";
+          nm.textContent = `${t.icon} ${t.name}`;
+          const sub = document.createElement("div");
+          sub.className = "insp-tpl-sub";
+          sub.textContent = t.items.map(x => x.label).join("・");
+
+          btn.appendChild(nm);
+          btn.appendChild(sub);
+          grid.appendChild(btn);
+        });
+      }
+
+      const unitWrap = document.getElementById("inspHomeUnits");
+      if (unitWrap) {
+        unitWrap.innerHTML = "";
+        if (inspState.units.length === 0) {
+          const hint = document.createElement("span");
+          hint.style.cssText = "font-size:12.5px;font-weight:700;color:#64748B;";
+          hint.textContent = "請輸入至少 1 個單元編號並點「＋加入」（例：FA07、FA31）";
+          unitWrap.appendChild(hint);
+        } else {
+          inspState.units.forEach((u, idx) => {
+            const chip = document.createElement("span");
+            chip.className = "insp-unit-chip";
+            const txt = document.createElement("span");
+            txt.textContent = u;
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "insp-unit-chip-del";
+            del.textContent = "×";
+            del.onclick = () => removeInspUnitFromHome(idx);
+            chip.appendChild(txt);
+            chip.appendChild(del);
+            unitWrap.appendChild(chip);
+          });
+        }
+      }
+
+      const cntTag = document.getElementById("inspUnitCountTag");
+      if (cntTag) cntTag.textContent = `${inspState.units.length} 個單元`;
+
+      const locSel = document.getElementById("inspLocSelect");
+      if (locSel && inspState.location) locSel.value = inspState.location;
+
+      const bm = document.getElementById("btnInspModeMerged");
+      const bs = document.getElementById("btnInspModeSplit");
+      if (bm) bm.classList.toggle("active", inspState.folderMode === "merged");
+      if (bs) bs.classList.toggle("active", inspState.folderMode === "split");
+
+      const prevEl = document.getElementById("inspFolderPreviewText");
+      if (prevEl) {
+        const mmdd = getTodayMmdd();
+        const sel = buildInspSelection();
+        const folder = buildTopicFolderName(mmdd, sel.cat, sel.loc, sel.item);
+        prevEl.textContent = `${mmdd} / ${folder}`;
+      }
+    }
+
+    function clearInspectionSession() {
+      if (!confirm("確定將目前的查驗／自檢進度標記結案並清除嗎？（已拍好的照片仍安全存在雲端與手機留底）")) {
+        return;
+      }
+      inspState.counts = {};
+      inspState.totalShots = 0;
+      inspState.hasActiveSession = false;
+      inspState.dateMmdd = getTodayMmdd();
+      saveInspState();
+      renderInspHomeUI();
+    }
+
+    function jumpInspToFirstUnchecked(phase) {
+      const tpl = getInspTemplate();
+      const u = getInspActiveUnit();
+      if (!u) return;
+      for (let i = 0; i < tpl.items.length; i++) {
+        if (getInspItemCount(u, phase, tpl.items[i].key) === 0) {
+          inspState.activeItemIdx = i;
+          return;
+        }
+      }
+    }
+
+    function applyShootingModeChrome() {
+      const isInsp = (activeShootMode === "inspection");
+      const normalTop = document.getElementById("normalTopBar");
+      const inspTop = document.getElementById("inspTopBar");
+      const rotSvg = document.getElementById("rotateBtnSvg");
+      const drawerIcon = document.getElementById("inspDrawerBtnIcon");
+      const backLbl = document.getElementById("backBtnLabel");
+      const rightLbl = document.getElementById("poseModeLabel");
+      const concretePill = document.getElementById("inspConcreteQuickPill");
+
+      if (normalTop) normalTop.style.display = isInsp ? "none" : "flex";
+      if (inspTop) inspTop.classList.toggle("show", isInsp);
+      if (rotSvg) rotSvg.style.display = isInsp ? "none" : "block";
+      if (drawerIcon) drawerIcon.style.display = isInsp ? "block" : "none";
+      if (backLbl) backLbl.textContent = isInsp ? "暫離回首頁" : "返回改項目";
+      if (isInsp) {
+        if (rightLbl) rightLbl.textContent = "換項/單元";
+        renderInspCameraUI();
+      } else {
+        if (concretePill) concretePill.classList.remove("show");
+        updatePoseBadgeUI();
+      }
+    }
+
+    function renderInspCameraUI() {
+      if (activeShootMode !== "inspection") return;
+      const tpl = getInspTemplate();
+      const unit = getInspActiveUnit() || "未命名";
+      const it = getInspActiveItem();
+      const isInspect = (inspState.phase === "查驗");
+      const itemCnt = getInspItemCount(unit, inspState.phase, it.key);
+      const doneCnt = getInspPhaseDoneCount(unit, inspState.phase);
+
+      const pPill = document.getElementById("inspTopPhasePill");
+      if (pPill) {
+        pPill.classList.toggle("is-inspect", isInspect);
+        pPill.textContent = isInspect ? "🔵 查驗 ⇄" : "🟡 自檢 ⇄";
+      }
+
+      const tTxt = document.getElementById("inspTopTargetText");
+      if (tTxt) tTxt.textContent = `${unit}・${it.label} (${itemCnt})`;
+
+      const prog = document.getElementById("inspTopProgressPill");
+      if (prog) {
+        const allDone = doneCnt >= tpl.items.length;
+        prog.classList.toggle("is-complete", allDone);
+        prog.textContent = allDone ? "✅ 齊全" : `${doneCnt}/${tpl.items.length}`;
+      }
+
+      const cPill = document.getElementById("inspConcreteQuickPill");
+      if (cPill) {
+        if (it.isConcrete) {
+          cPill.classList.add("show");
+          cPill.textContent = `🪣 ${inspState.concreteMix}・${inspState.concreteBatch} ▾`;
+        } else {
+          cPill.classList.remove("show");
+        }
+      }
+    }
+
+    function toggleInspPhaseDirect() {
+      inspState.phase = (inspState.phase === "自檢") ? "查驗" : "自檢";
+      jumpInspToFirstUnchecked(inspState.phase);
+      saveInspState();
+      renderInspCameraUI();
+      updateStatusDisplay(inspState.phase === "查驗" ? "🔵 已切換：監造查驗" : "🟡 已切換：工地自檢");
+    }
+
+    function handleRightCameraAction() {
+      if (activeShootMode === "inspection") {
+        openInspDrawer();
+      } else {
+        cyclePhotoPoseMode();
+      }
+    }
+
+    function openInspDrawer() {
+      const bd = document.getElementById("inspDrawerBackdrop");
+      if (!bd) return;
+      const addRow = document.getElementById("inspDrawerAddRow");
+      if (addRow) addRow.classList.remove("show");
+      bd.classList.add("show");
+      renderInspDrawer();
+    }
+
+    function onInspHomeUnitKeydown(ev) {
+      if (ev && ev.key === "Enter") addInspUnitFromHome();
+    }
+
+    function onInspDrawerUnitKeydown(ev) {
+      if (ev && ev.key === "Enter") confirmInspDrawerAddUnit();
+    }
+
+    function onInspDrawerBackdropClick(ev) {
+      if (ev && ev.target && ev.target.id === "inspDrawerBackdrop") closeInspDrawer();
+    }
+
+    function closeInspDrawer() {
+      const bd = document.getElementById("inspDrawerBackdrop");
+      if (bd) bd.classList.remove("show");
+    }
+
+    function renderInspDrawer() {
+      const tpl = getInspTemplate();
+      const unit = getInspActiveUnit() || "未命名";
+      const curIt = getInspActiveItem();
+      const isInspect = (inspState.phase === "查驗");
+
+      const pSelf = document.getElementById("inspDrawerPhaseSelf");
+      const pInsp = document.getElementById("inspDrawerPhaseInspect");
+      if (pSelf) pSelf.className = "insp-drawer-phase-btn" + (!isInspect ? " active-self" : "");
+      if (pInsp) pInsp.className = "insp-drawer-phase-btn" + (isInspect ? " active-inspect" : "");
+
+      const uBox = document.getElementById("inspDrawerUnits");
+      if (uBox) {
+        uBox.innerHTML = "";
+        inspState.units.forEach((u, idx) => {
+          const done = getInspPhaseDoneCount(u, inspState.phase);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          let cls = "insp-drawer-unit-btn";
+          if (idx === inspState.activeUnitIdx) cls += isInspect ? " active-inspect" : " active-self";
+          btn.className = cls;
+          btn.textContent = `${done >= tpl.items.length ? "✅ " : ""}${u} (${done}/${tpl.items.length})`;
+          btn.onclick = () => {
+            inspState.activeUnitIdx = idx;
+            saveInspState();
+            renderInspCameraUI();
+            renderInspDrawer();
+          };
+          uBox.appendChild(btn);
+        });
+      }
+
+      const heading = document.getElementById("inspDrawerItemHeading");
+      if (heading) heading.textContent = `${unit}・${inspState.phase}清單（點選自動收起回取景）`;
+
+      const iBox = document.getElementById("inspDrawerItems");
+      if (iBox) {
+        iBox.innerHTML = "";
+        tpl.items.forEach((it, idx) => {
+          const cnt = getInspItemCount(unit, inspState.phase, it.key);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          let cls = "insp-drawer-item-btn";
+          if (idx === inspState.activeItemIdx) cls += isInspect ? " active-inspect" : " active-self";
+          else if (cnt > 0) cls += " is-done";
+          btn.className = cls;
+
+          const spLeft = document.createElement("span");
+          spLeft.textContent = `${cnt > 0 ? "☑" : "☐"} ${it.label}`;
+          const spRight = document.createElement("span");
+          spRight.style.opacity = "0.85";
+          spRight.textContent = `${cnt}張`;
+          btn.appendChild(spLeft);
+          btn.appendChild(spRight);
+
+          btn.onclick = () => {
+            inspState.activeItemIdx = idx;
+            saveInspState();
+            renderInspCameraUI();
+            if (it.isConcrete) {
+              renderInspDrawer();
+            } else {
+              closeInspDrawer();
+              updateStatusDisplay(`${isInspect ? "🔵" : "🟡"} ${unit}・${it.label}`);
+            }
+          };
+          iBox.appendChild(btn);
+        });
+      }
+
+      const cBox = document.getElementById("inspDrawerConcreteBox");
+      if (cBox) {
+        cBox.classList.toggle("show", !!curIt.isConcrete);
+        if (curIt.isConcrete) {
+          const mRow = document.getElementById("inspDrawerMixRow");
+          const bRow = document.getElementById("inspDrawerBatchRow");
+          if (mRow) {
+            mRow.innerHTML = "";
+            INSP_CONCRETE_MIXES.forEach(m => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "insp-concrete-chip" + (inspState.concreteMix === m ? " active" : "");
+              b.textContent = m;
+              b.onclick = () => {
+                inspState.concreteMix = m;
+                saveInspState();
+                renderInspCameraUI();
+                renderInspDrawer();
+              };
+              mRow.appendChild(b);
+            });
+          }
+          if (bRow) {
+            bRow.innerHTML = "";
+            INSP_CONCRETE_BATCHES.forEach(bt => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "insp-concrete-chip" + (inspState.concreteBatch === bt ? " active" : "");
+              b.textContent = bt;
+              b.onclick = () => {
+                inspState.concreteBatch = bt;
+                saveInspState();
+                renderInspCameraUI();
+                renderInspDrawer();
+              };
+              bRow.appendChild(b);
+            });
+          }
+        }
+      }
+
+      const fPath = document.getElementById("inspDrawerFolderPath");
+      if (fPath) {
+        const mmdd = getTodayMmdd();
+        const sel = buildInspSelection();
+        fPath.textContent = `📁 存檔位置：${mmdd} / ${buildTopicFolderName(mmdd, sel.cat, sel.loc, sel.item)}`;
+      }
+      updatePoseBadgeUI();
+    }
+
+    function setInspPhaseFromDrawer(phase) {
+      inspState.phase = (phase === "查驗") ? "查驗" : "自檢";
+      jumpInspToFirstUnchecked(inspState.phase);
+      saveInspState();
+      renderInspCameraUI();
+      renderInspDrawer();
+    }
+
+    function toggleInspDrawerAddUnit() {
+      const row = document.getElementById("inspDrawerAddRow");
+      if (!row) return;
+      row.classList.toggle("show");
+      if (row.classList.contains("show")) {
+        const inp = document.getElementById("inspDrawerUnitInput");
+        if (inp) { inp.value = ""; setTimeout(() => inp.focus(), 40); }
+      }
+    }
+
+    function confirmInspDrawerAddUnit() {
+      const inp = document.getElementById("inspDrawerUnitInput");
+      if (!inp) return;
+      const tokens = String(inp.value || "").split(/[,，、\s]+/).map(x => sanitizeFolderSegment(x).toUpperCase()).filter(Boolean);
+      if (tokens.length === 0) return;
+      tokens.forEach(clean => {
+        if (inspState.units.indexOf(clean) === -1) inspState.units.push(clean);
+      });
+      inspState.activeUnitIdx = inspState.units.indexOf(tokens[tokens.length - 1]);
+      inspState.activeItemIdx = 0;
+      document.getElementById("inspDrawerAddRow").classList.remove("show");
+      saveInspState();
+      renderInspCameraUI();
+      renderInspDrawer();
+    }
+
+    function ensureInspUnitsReady() {
+      // 若使用者剛在輸入框打完單元忘了點「＋加入」，按開始拍照時自動幫他加進去！
+      const inp = document.getElementById("inspNewUnitInput");
+      if (inp && inp.value.trim()) {
+        addInspUnitFromHome();
+      }
+      if (inspState.units.length === 0) {
+        alert("請先輸入至少 1 個施工單元編號（例如：FA07、A14）！");
+        if (inp) inp.focus();
+        return false;
+      }
+      return true;
+    }
+
+    function triggerInspGallery() {
+      if (!ensureInspUnitsReady()) return;
+      activeShootMode = "inspection";
+      inspState.hasActiveSession = true;
+      inspState.dateMmdd = getTodayMmdd();
+      saveInspState();
+      document.getElementById("galleryInput").click();
+    }
+
+    async function startInspectionShooting() {
+      if (!ensureInspUnitsReady()) return;
+      activeShootMode = "inspection";
+      inspState.hasActiveSession = true;
+      inspState.dateMmdd = getTodayMmdd();
+      saveInspState();
+      await enterCameraStreamView();
+    }
+
+    async function resumeInspectionSession(targetPhase) {
+      if (inspState.units.length === 0) return;
+      activeShootMode = "inspection";
+      inspState.phase = (targetPhase === "查驗") ? "查驗" : "自檢";
+      inspState.hasActiveSession = true;
+      jumpInspToFirstUnchecked(inspState.phase);
+      saveInspState();
+      await enterCameraStreamView();
+      updateStatusDisplay(`▶ 已接續【${inspState.phase}】進度`);
+    }
+
+    function recordInspectionShotProgress(sel) {
+      if (activeShootMode !== "inspection" || !sel || !sel.inspMeta) return;
+      const m = sel.inspMeta;
+      if (!m.unit) return;
+      const k = inspCountKey(m.unit, m.phase, m.itemKey);
+      inspState.counts[k] = Number(inspState.counts[k] || 0) + 1;
+      inspState.totalShots = Number(inspState.totalShots || 0) + 1;
+      inspState.hasActiveSession = true;
+      inspState.dateMmdd = getTodayMmdd();
+      saveInspState();
+      renderInspCameraUI();
     }
 
     // ================= [分類規則與資料夾名稱即時預覽（與 GAS 完全同步）] =================
@@ -1539,6 +2881,7 @@
         sel.value = clean[0] || "全區";
         wrap.classList.remove("show");
       }
+      syncInspLocationOptions(clean);
       updateFolderPreview();
     }
 
@@ -1802,6 +3145,9 @@
     }
 
     function getCurrentSelection() {
+      if (activeShootMode === "inspection") {
+        return buildInspSelection();
+      }
       const catSel = document.getElementById("catSelect").value;
       const cat = (catSel === "__CUSTOM__")
         ? sanitizeLabel(document.getElementById("customCatInput").value)
@@ -2394,20 +3740,29 @@
     function updatePoseBadgeUI() {
       const badge = document.getElementById("poseGuideBadge");
       const label = document.getElementById("poseModeLabel");
+      const drawerPoseBtn = document.getElementById("inspDrawerPoseBtn");
       const eff = getEffectivePose();
 
       let poseText = "橫拍(頂朝左 4:3)";
       if (eff === "LANDSCAPE_RIGHT") poseText = "橫拍(頂朝右 4:3)";
       else if (eff === "PORTRAIT") poseText = "直拍(3:4直式)";
 
+      let shortPose = "自動方向";
       if (photoPoseMode === "AUTO") {
         if (badge) badge.innerText = `📐 自動偵測：${poseText}`;
-        if (label) label.innerText = "自動方向";
+        shortPose = "自動方向";
       } else {
         if (badge) badge.innerText = `🔒 已鎖定：${poseText}`;
-        if (eff === "LANDSCAPE_LEFT") label.innerText = "鎖定橫(左)";
-        else if (eff === "PORTRAIT") label.innerText = "鎖定直式";
-        else label.innerText = "鎖定橫(右)";
+        if (eff === "LANDSCAPE_LEFT") shortPose = "鎖定橫(左)";
+        else if (eff === "PORTRAIT") shortPose = "鎖定直式";
+        else shortPose = "鎖定橫(右)";
+      }
+
+      if (activeShootMode !== "inspection" && label) {
+        label.innerText = shortPose;
+      }
+      if (drawerPoseBtn) {
+        drawerPoseBtn.textContent = `📐 ${shortPose}`;
       }
     }
 
@@ -2419,23 +3774,22 @@
 
     // ================= [進入拍攝與返回首頁] =================
     function triggerHomeGallery() {
+      activeShootMode = "normal";
       const sel = validateAndPrepareSelection();
       if (!sel) return;
       document.getElementById("galleryInput").click();
     }
 
-    async function startGroupShooting() {
-      const sel = validateAndPrepareSelection();
-      if (!sel) return;
-
+    async function enterCameraStreamView() {
       initOrientationSensor();
       currentGroupShots = 0;
       document.getElementById("thumbStrip").innerHTML = '<span class="thumb-empty-hint">📷 按快門連拍</span>';
 
+      const sel = getCurrentSelection();
       const folderName = buildTopicFolderName(getTodayMmdd(), sel.cat, sel.loc, sel.item);
       document.getElementById("shootingTopicTitle").innerText = `🏗️ ${folderName}`;
       updateShootingUI();
-      updatePoseBadgeUI();
+      applyShootingModeChrome();
 
       document.getElementById("pageHome").style.display = "none";
       document.getElementById("pageShooting").style.display = "flex";
@@ -2458,12 +3812,21 @@
       }
     }
 
+    async function startGroupShooting() {
+      activeShootMode = "normal";
+      const sel = validateAndPrepareSelection();
+      if (!sel) return;
+      await enterCameraStreamView();
+    }
+
     function finishGroupAndReturn() {
+      closeInspDrawer();
       currentGroupShots = 0;
       photoPoseMode = "AUTO";
       if (torchEnabled) setTorchState(false);
       document.getElementById("pageShooting").style.display = "none";
       document.getElementById("pageHome").style.display = "block";
+      renderInspHomeUI();
       syncConfigFromCloud(false);
       refreshVaultBanner();
       refreshSavedPhotosHomeBtn();
@@ -3913,13 +5276,16 @@
         const mmdd = timeStr.slice(4, 8) || getTodayMmdd();
         const folderName = buildTopicFolderName(mmdd, sel.cat, sel.loc, sel.item);
         const jpegBlob = dataUrlToJpegBlob(watermarkedWithExifBase64);
+        const localSuffix = (sel.inspMeta && sel.inspMeta.itemKey)
+          ? `_${sanitizeFolderSegment(sel.inspMeta.itemKey)}`
+          : "";
         const metaRec = {
           id: recId,
           createdAt: rec.createdAt,
           mmdd: mmdd,
           folderName: folderName,
           groupKey: `${mmdd}｜${folderName}`,
-          fileName: `${timeStr}.jpg`,
+          fileName: `${timeStr}${localSuffix}.jpg`,
           customTimeStr: timeStr,
           thumbDataUrl: thumbDataUrl || "",
           savedToPhone: false,
@@ -3927,6 +5293,9 @@
         };
         await savePhotoToLocalAlbum(metaRec, jpegBlob);
       }
+
+      // 3. 若為查驗／自檢連拍模式，即時累計該單元細項打勾張數並寫入本機記憶
+      recordInspectionShotProgress(sel);
 
       pendingUploadQueue.push(rec);
       processUploadQueue();
@@ -4015,8 +5384,16 @@
         }
       } catch (e) {}
 
+      loadInspState();
       renderLocationOptions(getCachedList("wb_cp_locs_cache", DEFAULT_LOCATIONS), localStorage.getItem("wb_cp_last_loc"));
       renderCategoryOptions(getCachedList("wb_cp_cats_cache", DEFAULT_CATEGORIES), localStorage.getItem("wb_cp_last_cat"));
+      let savedTab = "normal";
+      try {
+        const t = localStorage.getItem("wb_cp_home_tab");
+        if (t === "inspection" || t === "normal") savedTab = t;
+      } catch (e) {}
+      switchHomeMode(savedTab);
+      renderInspHomeUI();
       syncConfigFromCloud(true);
       updatePoseBadgeUI();
       pruneSavedPhotosIfNeeded(0).then(() => refreshSavedPhotosHomeBtn());
