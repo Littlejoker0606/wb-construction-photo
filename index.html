@@ -1156,6 +1156,9 @@
       background-color: #E0F2FE;
       box-shadow: 0 0 0 2px rgba(20, 83, 116, 0.16);
     }
+    .insp-tpl-btn.full-width {
+      grid-column: 1 / -1;
+    }
     .insp-tpl-name {
       font-size: 15px;
       font-weight: 900;
@@ -1859,13 +1862,14 @@
     // ✅ 施工照片專用獨立 Google Apps Script 網址
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzATQswer7AChQm9V-U6xODZ2vDRYob0abp9qNTpQrtwE443bGjUpFz4D0roUTR8Crw/exec";
 
+    // 「查驗」「自檢」已統一整合至「📋 查驗／自檢連拍」分頁，一般拍照下拉選單自動過濾避免雙邊重複
+    const INSPECTION_ONLY_CATEGORIES = ["查驗", "自檢"];
+
     // 本機預設基準清單（首次開啟或離線時使用，連網後會自動與雲端同步）
     const DEFAULT_CATEGORIES = [
-      "查驗",
-      "自檢",
-      "實驗室會驗／取樣",
       "施工現況",
       "夜間施工",
+      "實驗室會驗／取樣",
       "土方／營建廢棄物"
     ];
 
@@ -2055,6 +2059,13 @@
           { key: "水平垂直度", label: "水平垂直度", isConcrete: false },
           { key: "混凝土取樣", label: "混凝土取樣", isConcrete: true }
         ]
+      },
+      other: {
+        id: "other", icon: "✏️", name: "其他項目", appendTypeName: false, fullWidth: true, defaultLoc: "全區",
+        items: [
+          { key: "現場檢核", label: "現場檢核", isConcrete: false },
+          { key: "混凝土取樣", label: "混凝土取樣", isConcrete: true }
+        ]
       }
     };
     const INSP_CONCRETE_MIXES = ["280", "CLSM", "280W", "70"];
@@ -2140,7 +2151,7 @@
       const tpl = getInspTemplate();
       const unit = sanitizeFolderSegment(getInspActiveUnit()) || "未填單元";
       const it = getInspActiveItem();
-      const unitSeg = `${unit}${tpl.name}`;
+      const unitSeg = (tpl.appendTypeName === false) ? unit : `${unit}${tpl.name}`;
       if (it.isConcrete) {
         return `${unitSeg}-混凝土取樣(${inspState.concreteMix}-${inspState.concreteBatch})`;
       }
@@ -2172,6 +2183,7 @@
 
     function switchHomeMode(mode) {
       activeHomeMode = (mode === "inspection") ? "inspection" : "normal";
+      activeShootMode = activeHomeMode;
       try { localStorage.setItem("wb_cp_home_tab", activeHomeMode); } catch (e) {}
       const normalSec = document.getElementById("normalHomeSection");
       const inspSec = document.getElementById("inspectionHomeSection");
@@ -2192,6 +2204,11 @@
       const sel = document.getElementById("inspLocSelect");
       if (!sel) return;
       sel.innerHTML = "";
+      const allOpt = document.createElement("option");
+      allOpt.value = "全區";
+      allOpt.textContent = "📍 地點：全區（不限地點）";
+      sel.appendChild(allOpt);
+
       const list = Array.isArray(cleanLocList) && cleanLocList.length > 0 ? cleanLocList : DEFAULT_LOCATIONS;
       list.forEach(v => {
         const opt = document.createElement("option");
@@ -2199,7 +2216,7 @@
         opt.textContent = `📍 地點：${v}`;
         sel.appendChild(opt);
       });
-      if (list.indexOf(inspState.location) >= 0) {
+      if (inspState.location === "全區" || list.indexOf(inspState.location) >= 0) {
         sel.value = inspState.location;
       } else if (list.length > 0) {
         inspState.location = list[0];
@@ -2300,7 +2317,7 @@
           const t = INSP_TEMPLATES[tid];
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "insp-tpl-btn" + (t.id === inspState.templateId ? " active" : "");
+          btn.className = "insp-tpl-btn" + (t.id === inspState.templateId ? " active" : "") + (t.fullWidth ? " full-width" : "");
           btn.onclick = () => selectInspTemplate(t.id);
 
           const nm = document.createElement("div");
@@ -2316,13 +2333,22 @@
         });
       }
 
+      const unitInputEl = document.getElementById("inspNewUnitInput");
+      if (unitInputEl) {
+        unitInputEl.placeholder = (tpl.appendTypeName === false)
+          ? "輸入項目如 材料進場、導溝、圍籬綠化"
+          : "輸入單元如 FA07、A14、B36";
+      }
+
       const unitWrap = document.getElementById("inspHomeUnits");
       if (unitWrap) {
         unitWrap.innerHTML = "";
         if (inspState.units.length === 0) {
           const hint = document.createElement("span");
           hint.style.cssText = "font-size:12.5px;font-weight:700;color:#64748B;";
-          hint.textContent = "請輸入至少 1 個單元編號並點「＋加入」（例：FA07、FA31）";
+          hint.textContent = (tpl.appendTypeName === false)
+            ? "請輸入至少 1 個查驗項目名稱並點「＋加入」（例：材料進場、導溝）"
+            : "請輸入至少 1 個單元編號並點「＋加入」（例：FA07、FA31）";
           unitWrap.appendChild(hint);
         } else {
           inspState.units.forEach((u, idx) => {
@@ -2649,7 +2675,7 @@
         addInspUnitFromHome();
       }
       if (inspState.units.length === 0) {
-        alert("請先輸入至少 1 個施工單元編號（例如：FA07、A14）！");
+        alert("請先輸入至少 1 個單元編號或項目名稱（例如：FA07、材料進場）！");
         if (inp) inp.focus();
         return false;
       }
@@ -2699,8 +2725,12 @@
     }
 
     // ================= [分類規則與資料夾名稱即時預覽（與 GAS 完全同步）] =================
+    function isDirectUnifiedCategory(cat) {
+      return cat === "施工現況";
+    }
+
     function isNoLocationCategory(cat) {
-      return cat === "實驗室會驗／取樣" || cat === "土方／營建廢棄物";
+      return cat === "施工現況" || cat === "實驗室會驗／取樣" || cat === "土方／營建廢棄物";
     }
 
     function isOptionalItemCategory(cat) {
@@ -2708,7 +2738,7 @@
     }
 
     function isCustomCategoryName(cat) {
-      return DEFAULT_CATEGORIES.indexOf(cat) === -1 && cat !== "__CUSTOM__";
+      return DEFAULT_CATEGORIES.indexOf(cat) === -1 && INSPECTION_ONLY_CATEGORIES.indexOf(cat) === -1 && cat !== "__CUSTOM__";
     }
 
     function sanitizeLabel(text) {
@@ -2793,17 +2823,26 @@
       const sel = document.getElementById("catSelect");
       const wrap = document.getElementById("customCatWrap");
       const wasCustom = (sel.value === "__CUSTOM__") && !preferred;
-      const target = preferred || sel.value || localStorage.getItem("wb_cp_last_cat") || list[0];
+      const target = preferred || sel.value || localStorage.getItem("wb_cp_last_cat") || "施工現況";
 
       const clean = [];
       const seen = {};
       list.forEach(item => {
         const v = sanitizeLabel(item);
-        if (v && v !== "__CUSTOM__" && !seen[v]) {
+        if (v && v !== "__CUSTOM__" && INSPECTION_ONLY_CATEGORIES.indexOf(v) === -1 && !seen[v]) {
           seen[v] = true;
           clean.push(v);
         }
       });
+      // 確保「施工現況」排在一般拍照首位，開啟即可直接拍照整合進同一資料夾
+      const statusIdx = clean.indexOf("施工現況");
+      if (statusIdx > 0) {
+        clean.splice(statusIdx, 1);
+        clean.unshift("施工現況");
+      } else if (statusIdx === -1) {
+        clean.unshift("施工現況");
+        seen["施工現況"] = true;
+      }
 
       try { localStorage.setItem("wb_cp_cats_cache", JSON.stringify(clean)); } catch (e) {}
 
@@ -2935,7 +2974,7 @@
 
     function pushNewCategoryToCloud(name) {
       const clean = sanitizeLabel(name);
-      if (!clean || clean === "__CUSTOM__") return;
+      if (!clean || clean === "__CUSTOM__" || INSPECTION_ONLY_CATEGORIES.indexOf(clean) !== -1) return;
       const curList = getCachedList("wb_cp_cats_cache", DEFAULT_CATEGORIES);
       if (curList.indexOf(clean) === -1) curList.push(clean);
       renderCategoryOptions(curList, clean);
@@ -2984,11 +3023,27 @@
       .catch(() => {});
     }
 
+    function redirectInspectionCategoryToTab(catName) {
+      document.getElementById("customCatInput").value = "";
+      document.getElementById("customCatWrap").classList.remove("show");
+      document.getElementById("catSelect").value = "施工現況";
+      localStorage.setItem("wb_cp_last_cat", "施工現況");
+      refreshCategoryDependentUI(false);
+      inspState.phase = (catName === "查驗") ? "查驗" : "自檢";
+      saveInspState();
+      switchHomeMode("inspection");
+      alert(`「${catName}」已統一整合至上方「📋 查驗／自檢連拍」分頁，已自動為您切換過去！`);
+    }
+
     function confirmAddCategory() {
       const val = sanitizeLabel(document.getElementById("customCatInput").value);
       if (!val) {
         alert("請先輸入新的分類名稱！");
         document.getElementById("customCatInput").focus();
+        return;
+      }
+      if (INSPECTION_ONLY_CATEGORIES.indexOf(val) !== -1) {
+        redirectInspectionCategoryToTab(val);
         return;
       }
       pushNewCategoryToCloud(val);
@@ -3036,15 +3091,28 @@
     function refreshCategoryDependentUI(userTriggered) {
       const cat = document.getElementById("catSelect").value;
       const cardLoc = document.getElementById("cardStepLoc");
+      const cardItem = document.getElementById("cardStepItem");
       const itemStepNum = document.getElementById("itemStepNum");
       const locReqTag = document.getElementById("locReqTag");
       const itemReqTag = document.getElementById("itemReqTag");
       const itemInp = document.getElementById("itemInput");
       const chipsHint = document.getElementById("chipsHint");
 
+      const directUnified = isDirectUnifiedCategory(cat);
       const hideLoc = isNoLocationCategory(cat);
       const optItem = isOptionalItemCategory(cat) || isCustomCategoryName(cat);
 
+      if (directUnified) {
+        cardLoc.style.display = "none";
+        cardItem.style.display = "none";
+        document.getElementById("customLocWrap").classList.remove("show");
+        document.getElementById("locSelect").value = "全區";
+        itemInp.value = "";
+        updateFolderPreview();
+        return;
+      }
+
+      cardItem.style.display = "block";
       if (hideLoc) {
         cardLoc.style.display = "none";
         itemStepNum.innerText = "2";
@@ -3153,6 +3221,16 @@
         ? sanitizeLabel(document.getElementById("customCatInput").value)
         : catSel;
 
+      if (isDirectUnifiedCategory(cat)) {
+        return {
+          cat: cat,
+          loc: "全區",
+          item: "",
+          isCustomCat: false,
+          isCustomLoc: false
+        };
+      }
+
       let loc = "全區";
       if (!isNoLocationCategory(cat)) {
         const locSel = document.getElementById("locSelect").value;
@@ -3184,6 +3262,10 @@
       const sel = getCurrentSelection();
       if (!sel.cat) {
         alert("請先選擇或輸入「照片分類」！");
+        return null;
+      }
+      if (sel.isCustomCat && INSPECTION_ONLY_CATEGORIES.indexOf(sel.cat) !== -1) {
+        redirectInspectionCategoryToTab(sel.cat);
         return null;
       }
       if (!isNoLocationCategory(sel.cat) && !sel.loc) {
@@ -3824,9 +3906,11 @@
       currentGroupShots = 0;
       photoPoseMode = "AUTO";
       if (torchEnabled) setTorchState(false);
+      activeShootMode = (activeHomeMode === "inspection") ? "inspection" : "normal";
       document.getElementById("pageShooting").style.display = "none";
       document.getElementById("pageHome").style.display = "block";
       renderInspHomeUI();
+      if (activeHomeMode === "normal") updateFolderPreview();
       syncConfigFromCloud(false);
       refreshVaultBanner();
       refreshSavedPhotosHomeBtn();
